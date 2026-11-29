@@ -268,6 +268,22 @@
         .neo-page-panel:has(input[type="color"]) {max-height:90dvh;overflow:auto}
         .fixed[class~="z-[100]"] > div > div:last-child {padding-bottom:calc(14px + env(safe-area-inset-bottom))}
       }
+
+      /* Keep all semantic colors explicit, irrespective of utility stylesheet load order. */
+      .neo-panel-custom[class*="bg-[#b45309]"] {background:linear-gradient(125deg,#99530b,#bd7719)}
+      .neo-panel-custom[class*="bg-[#7c3aed]"] {background:linear-gradient(125deg,#6436b5,#8750d8)}
+      .neo-panel-custom[class*="bg-[#047857]"] {background:linear-gradient(125deg,#06664b,#0b906a)}
+      .neo-panel-custom[class*="bg-[#be123c]"] {background:linear-gradient(125deg,#a61c43,#ce3657)}
+      .neo-panel-custom[style*="background-color"] .neo-button {background:rgba(255,255,255,.18)}
+      .neo-panel-custom[class*="bg-[#"] h2,.neo-panel-custom[class*="bg-[#"] h3 {position:relative;z-index:1}
+      .neo-panel:has(> .h-28) {max-height:90dvh;overflow:auto}
+      .neo-page-button.text-blue-400,.neo-page-button.text-emerald-400 {border-color:#c9daf5}
+      .neo-nav > button.text-blue-500 {color:#1761d6!important}
+      @media(max-width:360px) {
+        .neo-nav > button > span {font-size:8px}
+        #root > div > header > div:first-child > .neo-page-panel {display:none}
+        .neo-panel-custom[style*="background-color"] .text-xl {font-size:14px}
+      }
       @media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation-duration:.01ms!important;transition-duration:.01ms!important}}
     </style>
 
