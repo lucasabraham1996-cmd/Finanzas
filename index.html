@@ -16,7 +16,7 @@
     <title>Finanzas Familiares</title>
     
     <!-- PWA Settings -->
-    <meta name="theme-color" content="#0b1120">
+    <meta name="theme-color" content="#ffe24f">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="apple-touch-icon" href="https://images.icon-icons.com/3989/PNG/512/financial_business_finance_money_bag_icon_253839.png">
@@ -135,6 +135,142 @@
         
         #root { min-height: 100dvh; display: flex; flex-direction: column; }
     </style>
+
+    <style id="finanzas-modern-ui">
+      /* Capa visual independiente: no modifica datos, estados ni eventos. */
+      :root {
+        --bg-page:#f3f5f9; --bg-card:#fff;
+        --shadow-page-dark:transparent; --shadow-page-light:transparent;
+        --shadow-card-dark:transparent; --shadow-card-light:transparent;
+        --ui-ink:#17243a; --ui-muted:#52627a; --ui-accent:#1761d6;
+        --ui-green:#087a52; --ui-red:#b82748; --ui-amber:#986009;
+        --ui-border:#e2e7ef; --ui-soft:#edf3fc;
+        --ui-shadow:0 3px 12px rgba(25,45,78,.065);
+        color-scheme:light;
+      }
+      html,body {background:#f3f5f9;color:var(--ui-ink)}
+      body {font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+      .font-mono {font-variant-numeric:tabular-nums}
+      #root > div {max-width:1280px}
+      #root > div > header {
+        position:relative; isolation:isolate; padding:20px 24px!important;
+        margin-bottom:18px; gap:16px; border-radius:20px;
+        background:linear-gradient(110deg,#fff16b,#ffe24f);
+        box-shadow:0 5px 18px rgba(153,126,15,.11);
+        border:1px solid #f6df58;
+      }
+      #root > div > header > div:first-child {min-width:0}
+      #root > div > header > div:first-child > .neo-page-panel {
+        background:#fff9cc; border:1px solid #fff9cc;color:#174da0;
+        box-shadow:none;border-radius:15px;flex-shrink:0;
+      }
+      #root > div > header h1 {font-size:clamp(19px,2.4vw,27px);letter-spacing:-.045em;line-height:1.15}
+      #root > div > header p {background:rgba(255,255,255,.7);border-radius:8px;letter-spacing:.03em}
+      #root > div > header .neo-page-button {background:rgba(255,255,255,.66);border-color:transparent;box-shadow:none}
+      #root > div > header > div:last-child {flex-wrap:wrap;justify-content:flex-end;gap:8px}
+      #root > div > header > div:last-child > button {width:43px;height:43px;flex-shrink:0;border-radius:12px}
+      .neo-panel,.neo-panel-custom,.neo-page-panel,.neo-inset,.neo-page-inset,.neo-button,.neo-page-button {
+        color:var(--ui-ink);background:#fff;border:1px solid var(--ui-border);
+        box-shadow:var(--ui-shadow);border-radius:16px;
+      }
+      .neo-inset,.neo-page-inset {background:#f5f7fb;border-radius:12px;box-shadow:none}
+      .neo-button,.neo-page-button {border-radius:12px;box-shadow:none}
+      .neo-button:active,.neo-page-button:active,.neo-page-active {background:#e3edff;box-shadow:none;color:#1556bd}
+      button {touch-action:manipulation}
+      button:disabled {opacity:.55;cursor:not-allowed}
+      :is(button,a,input,select,textarea):focus-visible {outline:3px solid #609bff!important;outline-offset:2px}
+      input:not([type=checkbox]):not([type=color]):not([type=file]),select,textarea {min-width:0}
+      input::placeholder,textarea::placeholder {color:var(--ui-muted)!important;opacity:.8}
+      select option {color:#17243a;background:white}
+      .neo-panel-custom[style*="background-color"], .neo-panel-custom[class*="bg-[#"],
+      div[style*="background-color"]:is(.rounded-full,.rounded-lg,.rounded-xl,.h-28),
+      div[class*="bg-[#1e3a8a]"], .neo-panel[class*="bg-[#064e3b]"],
+      button:is(.bg-blue-600,.bg-emerald-600,.bg-emerald-500), .bg-emerald-600,
+      .bg-rose-500\\/80, .neo-panel:where(button):not(.text-rose-400) {
+        --ui-ink:#fff;--ui-muted:#e5efff;--ui-accent:#e8f1ff;
+        --ui-green:#c1ffe2;--ui-red:#ffe0e5;--ui-amber:#ffefbc;
+        --ui-border:rgba(255,255,255,.22);--ui-soft:rgba(255,255,255,.15);
+        color:var(--ui-ink);
+      }
+      .neo-panel-custom[class*="bg-[#"] {border:0;box-shadow:0 6px 20px rgba(25,45,78,.10)!important;overflow:hidden}
+      .neo-panel-custom[class*="bg-[#"]::after {content:"";position:absolute;right:-24px;top:-52px;width:145px;height:145px;border:25px solid rgba(255,255,255,.10);border-radius:50%;pointer-events:none}
+      .neo-panel-custom[class*="bg-[#059669]"] {background:linear-gradient(125deg,#078254,#0d9c70)}
+      .neo-panel-custom[class*="bg-[#e11d48]"] {background:linear-gradient(125deg,#be254d,#e34b64)}
+      .neo-panel-custom[class*="bg-[#0284c7]"] {background:linear-gradient(125deg,#174fba,#287de1)}
+      .neo-panel-custom[style*="background-color"] {border:1px solid rgba(255,255,255,.2)}
+      .neo-panel[class*="bg-[#064e3b]"] {background:#12654c}
+      div[class*="bg-[#1e3a8a]"] {background:#1857bd}
+      button.neo-panel:not(.text-rose-400) {background:#1765da;border-color:#1765da}
+      button.neo-panel.text-blue-200 {background:#e8effb;color:#174da0!important;border-color:#d7e2f5}
+      .neo-button {background:#1765da;border-color:#1765da;color:white;--ui-ink:#fff}
+      .neo-inset button.neo-page-inset,.neo-page-inset.text-blue-400,.neo-page-inset.text-emerald-500 {background:#e4efff}
+      .text-white {color:var(--ui-ink)!important}
+      :is([class~="text-white/50"],[class~="text-white/60"],[class~="text-white/70"],[class~="text-white/80"],.text-slate-300,.text-slate-400,.text-slate-500) {color:var(--ui-muted)!important}
+      :is(.text-blue-200,.text-blue-300,.text-blue-400,.text-blue-500,.text-sky-200,.text-sky-300) {color:var(--ui-accent)!important}
+      :is(.text-emerald-200,.text-emerald-300,.text-emerald-400,.text-emerald-500,[class~="text-emerald-300/70"]) {color:var(--ui-green)!important}
+      :is(.text-rose-300,.text-rose-400,.text-rose-500) {color:var(--ui-red)!important}
+      :is(.text-amber-200,.text-amber-300,.text-amber-400) {color:var(--ui-amber)!important}
+      :is(.text-violet-200,.text-violet-300) {color:#7042b1}
+      .neo-panel-custom[class*="bg-[#"] :is(.text-violet-100,.text-white,.text-emerald-100,.text-rose-100,.text-sky-100,.text-amber-100) {color:white!important}
+      :is([class~="border-white/5"],[class~="border-white/10"],[class~="border-white/20"]) {border-color:var(--ui-border)}
+      :is([class~="bg-black/20"],[class~="bg-black/40"],[class~="bg-white/5"],[class~="bg-white/10"]) {background:var(--ui-soft)}
+      [class~="bg-[#0b1120]"] {background:#f3f5f9}
+      [class~="bg-[#0b1120]/90"] {background:rgba(255,255,255,.97);border-color:#dbe3ef;box-shadow:0 8px 30px rgba(25,45,78,.16)}
+      [class~="border-[#0b1120]"] {border-color:white}
+      [class~="bg-slate-900/80"] {background:rgba(20,32,53,.52)}
+      .neo-page-panel:has(> svg) {border-radius:16px}
+      #root > div > .hidden.md\\:flex {gap:8px;margin-bottom:22px;flex-wrap:wrap}
+      #root > div > .hidden.md\\:flex > button {border-radius:10px;padding:11px 18px;font-size:13px}
+      main > .animate-in > .grid:first-child {gap:14px}
+      main > .animate-in > .grid:first-child > .neo-panel-custom h2 {font-variant-numeric:tabular-nums;letter-spacing:-.055em;overflow-wrap:anywhere}
+      main > .animate-in > .neo-page-inset:has(input) {background:white;border-radius:14px;box-shadow:var(--ui-shadow)}
+      .neo-nav {background:rgba(255,255,255,.98);border-top:1px solid #e0e7ef;box-shadow:0 -5px 25px rgba(25,45,78,.08)}
+      .neo-nav > button {flex:1 0 0;min-width:0!important;width:auto!important;border-radius:10px;margin:0;gap:4px;justify-content:center}
+      .neo-nav > button:not(.neo-panel):is(.text-blue-500,.text-amber-400) {background:#eaf1ff}
+      .neo-nav > button.neo-panel {flex:0 0 46px;width:46px!important;height:46px!important;border-radius:15px;padding:8px;box-shadow:0 3px 10px #1765da44}
+      .neo-nav > button > span {font-size:9px;letter-spacing:0;text-transform:none;white-space:nowrap}
+      .recharts-cartesian-axis-tick text,.recharts-pie-label-text {fill:#52627a!important}
+      .recharts-cartesian-grid line {stroke:#e3e8f0!important}
+      .recharts-area-curve {stroke:#2877dd!important}
+      #colorTotal stop {stop-color:#2877dd}
+      .recharts-default-tooltip {background:#fff!important;border:1px solid #e2e7ef!important;box-shadow:var(--ui-shadow)}
+      .recharts-default-tooltip :is(p,li,span) {color:#17243a!important}
+      .recharts-legend-item-text {color:#52627a!important}
+      @media (hover:hover) {
+        .neo-page-button:hover,.neo-button:hover {filter:brightness(.97)}
+        .neo-panel.cursor-pointer:hover,.neo-panel-custom.cursor-pointer:hover {box-shadow:0 5px 16px rgba(25,45,78,.13);filter:brightness(1.02)}
+      }
+      @media(max-width:767px) {
+        #root > div {padding:12px 12px calc(96px + env(safe-area-inset-bottom))!important}
+        #root > div > header {flex-wrap:wrap;gap:12px;padding:14px!important;border-radius:17px;margin-bottom:16px}
+        #root > div > header > div:first-child {width:100%;gap:10px}
+        #root > div > header > div:first-child > .neo-page-panel {padding:10px}
+        #root > div > header > div:first-child > div:last-child {min-width:0}
+        #root > div > header > div:first-child > div:last-child > div {gap:5px}
+        #root > div > header p {min-width:0;padding:5px 8px;font-size:11px}
+        #root > div > header > div:last-child {width:100%;justify-content:space-between;border-top:1px solid #ddc84b70;padding-top:11px;gap:7px}
+        #root > div > header > div:last-child > button.hidden {display:flex!important}
+        #root > div > header > div:last-child > button {flex:1 1 0;max-width:76px;height:39px}
+        main > .animate-in {gap:12px}
+        main > .animate-in > .grid:first-child:has(> .neo-panel-custom[class*="bg-[#059669]"]) {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+        main > .animate-in > .grid:first-child:has(> .neo-panel-custom[class*="bg-[#059669]"]) > :last-child {grid-column:1/-1}
+        main > .animate-in > .grid:first-child:has(> .neo-panel-custom[class*="bg-[#059669]"]) > .neo-panel-custom {padding:14px}
+        main > .animate-in > .grid:first-child:has(> .neo-panel-custom[class*="bg-[#059669]"]) h2 {font-size:clamp(17px,5.1vw,25px);line-height:1.2}
+        main > .animate-in > .grid:first-child:has(> .neo-panel-custom[class*="bg-[#059669]"]) > :last-child h2 {font-size:32px}
+        .neo-panel-custom[style*="background-color"] {padding:12px;gap:7px}
+        .neo-panel-custom[style*="background-color"] > div {min-width:0;gap:7px}
+        .neo-panel-custom[style*="background-color"] h3 {font-size:14px;overflow-wrap:anywhere;letter-spacing:0}
+        .neo-panel-custom[style*="background-color"] .text-xl {font-size:16px;white-space:nowrap}
+        .neo-panel-custom[style*="background-color"] button {margin-left:0;padding:6px}
+        .neo-nav {height:calc(68px + env(safe-area-inset-bottom));padding:5px 6px calc(5px + env(safe-area-inset-bottom));gap:2px;overflow:visible}
+        .neo-nav > button:not(.neo-panel) {height:51px}
+        [class~="bg-[#0b1120]/90"] {bottom:calc(76px + env(safe-area-inset-bottom))}
+        .neo-page-panel:has(input[type="color"]) {max-height:90dvh;overflow:auto}
+        .fixed[class~="z-[100]"] > div > div:last-child {padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+      }
+      @media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    </style>
+
 </head>
 <body>
     <div id="root">
@@ -211,8 +347,8 @@ const manifest = {
     short_name: "Finanzas",
     start_url: window.location.href,
     display: "standalone",
-    background_color: "#0b1120",
-    theme_color: "#1e3a8a",
+    background_color: "#f3f5f9",
+    theme_color: "#ffe24f",
     icons: [{ src: "https://images.icon-icons.com/3989/PNG/512/financial_business_finance_money_bag_icon_253839.png", sizes: "512x512", type: "image/png" }]
 };
 const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
