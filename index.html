@@ -218,6 +218,132 @@
       }
       @media(max-width:370px){.finance-shell{padding-left:10px;padding-right:10px}.finance-group-amount{font-size:13px}.finance-group-right{gap:2px}.finance-group-info h3{font-size:12px}.finance-mobile-nav button{font-size:9px}.finance-balance h2{font-size:31px}}
       @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+      /* Touch-first controls and semantic hover colors. */
+      .finance-shell{width:100%;min-width:0;min-height:100vh;min-height:100dvh}
+      .finance-main,.finance-main>div,.finance-group,.finance-top>div{min-width:0}
+      .finance-menu button,.finance-mobile-nav button{--section-color:#24a99a}
+      .finance-menu button[data-section="future"],.finance-mobile-nav button[data-section="future"]{--section-color:#4588d8}
+      .finance-menu button[data-section="finishing"],.finance-mobile-nav button[data-section="finishing"]{--section-color:#37a870}
+      .finance-menu button[data-section="external"],.finance-mobile-nav button[data-section="external"]{--section-color:#d09b40}
+      .finance-menu button[data-section="insights"],.finance-mobile-nav button[data-section="insights"]{--section-color:#936acb}
+      .finance-menu button[aria-current="page"]{background:linear-gradient(115deg,color-mix(in srgb,var(--section-color) 38%,#142c36),#24444b)}
+      .finance-group-head{padding:0;gap:0;cursor:default;display:flex}
+      .finance-group-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 13px 15px 18px;min-width:0;flex:1;text-align:left;align-self:stretch;cursor:pointer;border:0;background:transparent}
+      .finance-group-toggle .finance-group-left{flex:1;min-width:0}
+      .finance-group-controls{display:flex;align-items:center;gap:3px;padding-right:12px;flex:none}
+      .finance-group-action{width:39px;height:39px}
+      .finance-group-head:has(.finance-group-toggle[aria-expanded="true"]){background:#fbfcfd}
+      .finance-group-toggle:focus-visible{outline-offset:-3px}
+      .finance-transaction{--hover-color:var(--tx-color,#087c73);transition:box-shadow .2s ease,background-color .2s ease}
+      .finance-group-head{--hover-color:var(--group-color,#087c73)}
+      .finance-metric{--hover-color:#139b69}
+      .finance-metric.expense{--hover-color:#d14a62}
+      .finance-unpaid{--hover-color:#cb8d32}
+      .neo-panel-custom,.neo-panel.cursor-pointer,.finance-detail-row{--hover-color:#087c73}
+      .neo-panel-custom[class*="bg-[#b45309]"]{--hover-color:#bd832c}
+      .neo-panel-custom[class*="bg-[#7c3aed]"]{--hover-color:#8162bf}
+      .neo-panel-custom[class*="bg-[#be123c]"]{--hover-color:#bf4c62}
+      .neo-panel-custom[class*="bg-[#047857]"]{--hover-color:#087956}
+      .finance-tx-body{flex:1;min-width:0}
+      .finance-tx-line{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
+      .finance-tx-main{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;flex:1}
+      .finance-tx-meta{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-top:5px;min-width:0}
+      .finance-tx-category{overflow-wrap:anywhere}
+      .finance-tx-value{flex:none}
+      .finance-link{min-height:30px;text-decoration:none}
+      @media(hover:hover) and (pointer:fine){
+        .finance-menu button:hover{background:linear-gradient(105deg,color-mix(in srgb,var(--section-color) 45%,#142c36),#142c36);color:#fff}
+        .finance-menu button:hover svg{color:#fff}
+        .finance-balance:hover{background:linear-gradient(125deg,#12363e,#128b77)}
+        :is(.finance-group-head,.finance-transaction,.finance-metric,.finance-unpaid,.neo-panel-custom,.neo-panel.cursor-pointer,.finance-detail-row):hover{
+          background:#eff7f4!important;
+          background:linear-gradient(110deg,color-mix(in srgb,var(--hover-color,#087c73) 22%,white),color-mix(in srgb,var(--hover-color,#087c73) 5%,white) 85%)!important;
+          box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hover-color,#087c73) 25%,transparent);
+        }
+        .finance-group-head:hover .finance-group-amount,.finance-transaction:hover .finance-tx-value{color:color-mix(in srgb,var(--hover-color,#087c73) 74%,#192b3b)}
+        .finance-group-action:hover,.finance-link:hover,.finance-tool:hover{background:linear-gradient(120deg,#d5eee7,#f3faf7);color:#075e51}
+      }
+      .finance-group-toggle:active,.finance-transaction:active,.finance-mobile-nav button:active,.finance-tool:active{background:#e0f0ea}
+      .finance-mobile-nav button[aria-current="page"]{background:linear-gradient(120deg,color-mix(in srgb,var(--section-color) 21%,white),#f6faf9);color:color-mix(in srgb,var(--section-color) 70%,#192b3b)}
+      .finance-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#10222d88;z-index:1200;overscroll-behavior:contain;padding:16px}
+      .finance-editor{z-index:1300;padding:20px}
+      .finance-editor-window{display:flex;flex-direction:column;width:100%;height:100%;max-width:740px;max-height:92dvh;min-height:0;overflow:hidden;border-radius:22px;background:#f5f7fa;box-shadow:0 20px 80px #10222d40}
+      .finance-editor-head,.finance-editor-footer{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:16px 20px}
+      .finance-editor-head{justify-content:space-between;background:#173e43;color:#fff}
+      .finance-editor-head .text-white{color:#fff!important}
+      .finance-editor-head button{min-width:44px;min-height:44px;display:grid;place-items:center;background:#ffffff20}
+      .finance-editor-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:20px;width:100%;touch-action:pan-y}
+      .finance-editor-footer{background:#fff;border-top:1px solid var(--line);width:100%}
+      .finance-editor-footer button{min-height:48px}
+      .finance-overlay>.neo-page-panel,.finance-overlay>.neo-panel{width:100%;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+      .finance-overlay.finance-import>.neo-page-panel{display:flex;flex-direction:column;min-height:0;height:80vh;height:80dvh;max-width:540px}
+      .finance-overlay.finance-import textarea{min-height:120px;resize:vertical}
+      @media(max-width:900px),(max-width:1024px) and (pointer:coarse){
+        .finance-shell{padding:calc(15px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(94px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));width:100%;max-width:100%}
+        .finance-sidebar{display:none!important}
+        .finance-mobile-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr)) 48px repeat(3,minmax(0,1fr));position:fixed;bottom:0;left:0;right:0;z-index:1000;min-height:72px;min-height:calc(72px + env(safe-area-inset-bottom,0px));padding:6px max(5px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(5px,env(safe-area-inset-left,0px));gap:2px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 18px #192b3b12}
+        .finance-mobile-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;width:100%;min-height:49px;gap:4px;padding:5px 0;border:0;font-size:10px;line-height:1.15;border-radius:9px;touch-action:manipulation}
+        .finance-mobile-nav .finance-mobile-add{width:44px;height:44px;min-height:44px;justify-self:center;align-self:center;color:#fff;background:#087c73}
+        .finance-top{flex-wrap:wrap;gap:10px;margin-bottom:13px}
+        .finance-top>div:first-child{width:100%}
+        .finance-top h1{font-size:26px}
+        .finance-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(72px,1.4fr);width:100%;gap:5px}
+        .finance-tools .finance-tool,.finance-tools .finance-primary{min-width:0;min-height:44px;padding:7px 4px;gap:4px;font-size:12px}
+        .finance-tool span{display:none}
+        .finance-periodbar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:15px}
+        .finance-period{width:100%;justify-content:space-between;min-height:48px}
+        .finance-period button{width:40px;height:40px}
+        .finance-period-label{flex:1;min-width:0;font-size:13px;padding:0 3px}
+        .finance-unpaid{width:100%;padding:7px 9px}
+        .finance-unpaid button{min-width:42px;height:42px;margin-left:auto}
+        .finance-unpaid>div:nth-child(2){display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;flex:1;min-width:0}
+        .finance-unpaid strong{white-space:normal;overflow-wrap:anywhere}
+        .finance-balance{min-height:160px;padding:17px}
+        .finance-balance h2{font-size:clamp(26px,8.3vw,40px)}
+        .finance-movements-head{flex-wrap:wrap}
+        .finance-search{width:100%;min-height:48px}
+        .finance-search input,.finance-editor input:not([type=checkbox]):not([type=color]):not([type=file]),.finance-editor select,.finance-overlay textarea,.finance-overlay input[type=text],.finance-overlay select{font-size:16px!important}
+        .finance-editor input[type=number].text-5xl{font-size:36px!important}
+        .finance-group-toggle{padding:11px 4px 11px 10px;gap:6px;min-height:70px}
+        .finance-group-toggle .finance-group-left{gap:8px}
+        .finance-group-icon{width:35px;height:35px}
+        .finance-group-info h3{font-size:13px}
+        .finance-group-amount{font-size:clamp(13px,3.7vw,17px);white-space:normal;text-align:right;overflow-wrap:anywhere}
+        .finance-group-right{max-width:46%;flex:0 1 auto;gap:3px}
+        .finance-group-chevron{flex:none;width:15px;height:15px}
+        .finance-group-controls{padding-right:5px;gap:0}
+        .finance-group-action{width:40px;height:44px}
+        .finance-group-action svg{width:17px;height:17px}
+        .finance-transaction{padding:12px 9px;min-height:67px}
+        .finance-tx-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+        .finance-tx-main{gap:5px}
+        .finance-tx-title{flex-basis:100%}
+        .finance-tx-value{font-size:13px;white-space:normal;text-align:right;overflow-wrap:anywhere;max-width:122px}
+        .finance-link{min-height:34px;padding:5px 7px}
+        .finance-editor{padding:0;align-items:stretch}
+        .finance-editor-window{width:100%;max-width:none;height:100%;max-height:none;border-radius:0}
+        .finance-editor-head{padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}
+        .finance-editor-body{padding:14px 12px}
+        .finance-editor-footer{padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+        .finance-overlay:not(.finance-editor){padding:12px}
+        .finance-overlay>.neo-page-panel,.finance-overlay>.neo-panel{max-height:calc(100dvh - 24px)}
+        .finance-main .grid{min-width:0}
+        .finance-main .grid>*{min-width:0}
+        .finance-main h2,.finance-main h3{overflow-wrap:anywhere}
+        .finance-main select{max-width:100%;min-width:0}
+        .finance-main .neo-inset,.finance-main .neo-panel,.finance-main .neo-page-panel,.finance-main .neo-panel-custom{min-width:0}
+      }
+      @media(max-width:365px){
+        .finance-group-action{width:34px}
+        .finance-group-icon{width:29px;height:29px}
+        .finance-group-toggle{padding-left:7px}
+        .finance-group-info h3{font-size:12px}
+        .finance-mobile-nav{grid-template-columns:repeat(2,minmax(0,1fr)) 42px repeat(3,minmax(0,1fr))}
+        .finance-mobile-nav button{font-size:9px}
+        .finance-mobile-nav .finance-mobile-add{width:40px;height:42px}
+      }
+
     </style>
 
 
@@ -515,7 +641,7 @@ const ReceiptModal = ({ tx, onClose, onEdit }) => {
             `🏷️ Categoría: ${tx.category}`;
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     };
-    return (React.createElement("div", { className: "fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4 animate-in" },
+    return (React.createElement("div", { className: "finance-overlay finance-receipt", role:"dialog", "aria-modal":true },
         React.createElement("div", { className: "neo-panel w-full max-w-sm overflow-hidden relative border-none" },
             React.createElement("div", { className: "h-28 w-full relative", style: { backgroundColor: tx.color || '#1e3a8a' } },
                 React.createElement("div", { className: "absolute top-4 right-4 flex gap-2" },
@@ -624,21 +750,24 @@ const GroupedList = ({ transactions, monthIndex, year, onSelect, onEdit, groupMe
         const allPaid = data.items.length > 0 && data.items.every(tx => tx.paidMonths && tx.paidMonths.includes(monthKey));
 
         return (React.createElement("div", { key: groupName, className: "finance-group" + (allPaid ? " paid" : ""), style: {"--group-color":allPaid ? "#087956" : data.color} },
-            React.createElement("div", { className:"finance-group-head", onClick:()=>toggleGroup(groupName), role:"button",tabIndex:0,"aria-expanded":isExpanded,onKeyDown:e=>{if(e.target===e.currentTarget && (e.key==="Enter" || e.key===" ")){e.preventDefault();toggleGroup(groupName);}} },
-                React.createElement("div",{className:"finance-group-left"},
-                    React.createElement("div",{className:"finance-group-icon"},renderIconOrImage(data.meta,allPaid,'credit-card')),
-                    React.createElement("div",{className:"finance-group-info"},React.createElement("h3",null,groupName),React.createElement("p",null,data.items.length,data.items.length===1?" movimiento":" movimientos",allPaid?" · Pagado":"")),
-                    React.createElement("button",{onClick:e=>{e.stopPropagation();onEditGroup(groupName,data.color);},className:"finance-group-action",title:"Editar grupo","aria-label":"Editar grupo"},React.createElement(Icons.Edit3,{size:15}))),
-                React.createElement("div",{className:"finance-group-right"},
-                    checklistMode && React.createElement("button",{onClick:e=>{e.stopPropagation();onToggleGroupPaid(data.items,monthIndex,year);},className:"finance-group-action"+(allPaid?" paid":""),title:allPaid?"Destachar todos":"Tachar todos","aria-label":allPaid?"Destachar todos":"Tachar todos"},React.createElement(Icons.CheckSquare,{size:19})),
-                    React.createElement("span",{className:"finance-group-amount"},"$",data.total.toLocaleString('es-AR')),
-                    React.createElement(Icons.ChevronDown,{size:18,className:"finance-group-chevron"+(isExpanded?" rotate-180":"")}))),
-            isExpanded && (React.createElement("div", { className: "finance-group-rows" }, data.items.map(tx => (React.createElement("div", { key: tx.id, onClick: () => checklistMode ? onTogglePaid(tx, monthIndex, year) : onSelect(tx), className: 'finance-transaction' + (tx.isPaidForMonth ? ' paid' : ''), style: {'--tx-color': tx.isPaidForMonth ? '#10b981' : (tx.color || '#1e3a8a')} },
+
+            React.createElement("div",{className:"finance-group-head"},
+                React.createElement("button",{type:"button",className:"finance-group-toggle",onClick:()=>toggleGroup(groupName),"aria-expanded":isExpanded,"aria-label":(isExpanded?"Cerrar ":"Abrir ")+groupName},
+                    React.createElement("div",{className:"finance-group-left"},
+                        React.createElement("div",{className:"finance-group-icon"},renderIconOrImage(data.meta,allPaid,'credit-card')),
+                        React.createElement("div",{className:"finance-group-info"},React.createElement("h3",null,groupName),React.createElement("p",null,data.items.length,data.items.length===1?" movimiento":" movimientos",allPaid?" · Pagado":""))),
+                    React.createElement("div",{className:"finance-group-right"},
+                        React.createElement("span",{className:"finance-group-amount"},"$",data.total.toLocaleString('es-AR')),
+                        React.createElement(Icons.ChevronDown,{size:18,className:"finance-group-chevron"+(isExpanded?" rotate-180":"")}))),
+                React.createElement("div",{className:"finance-group-controls"},
+                    React.createElement("button",{type:"button",onClick:()=>onEditGroup(groupName,data.color),className:"finance-group-action",title:"Editar grupo","aria-label":"Editar grupo"},React.createElement(Icons.Edit3,{size:15})),
+                    checklistMode && React.createElement("button",{type:"button",onClick:()=>onToggleGroupPaid(data.items,monthIndex,year),className:"finance-group-action"+(allPaid?" paid":""),title:allPaid?"Destachar todos":"Tachar todos","aria-label":allPaid?"Destachar todos":"Tachar todos"},React.createElement(Icons.CheckSquare,{size:19})))),
+            isExpanded && (React.createElement("div", { className: "finance-group-rows" }, data.items.map(tx => (React.createElement("div", { key: tx.id, onClick: () => checklistMode ? onTogglePaid(tx, monthIndex, year) : onSelect(tx), className: 'finance-transaction' + (tx.isPaidForMonth ? ' paid' : ''), style: {'--tx-color': tx.isPaidForMonth ? '#10b981' : (tx.color || (tx.type === 'income' ? '#059669' : '#b52e46')), '--hover-color': tx.color || (tx.type === 'income' ? '#059669' : '#b52e46')}, tabIndex:0, onKeyDown:e=>{if(e.target===e.currentTarget && (e.key==='Enter'||e.key===' ')){e.preventDefault();checklistMode?onTogglePaid(tx,monthIndex,year):onSelect(tx);}} },
                 React.createElement("div", { className: 'finance-tx-icon' + (tx.isPaidForMonth ? ' opacity-50' : ''), style: { backgroundColor: tx.color || '#3b82f6' } },
                     React.createElement("div", { className: "flex items-center justify-center w-full h-full" }, renderIconOrImage(tx))),
-                React.createElement("div", { className: "flex-1 min-w-0" },
-                    React.createElement("div", { className: "flex justify-between items-start" },
-                        React.createElement("div", { className: "flex items-center gap-2 min-w-0 pr-2 flex-wrap" },
+                React.createElement("div", { className: "finance-tx-body" },
+                    React.createElement("div", { className: "finance-tx-line" },
+                        React.createElement("div", { className: "finance-tx-main" },
                             React.createElement("h4", { className: 'finance-tx-title' }, tx.description),
                             tx.type === 'expense' && tx.paymentAlias && React.createElement("button", { type: "button", onClick: e => { e.stopPropagation(); const alias = tx.paymentAlias; if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(alias).then(() => alert('Alias copiado: ' + alias)).catch(() => window.prompt('Copiá el alias:', alias)); } else { window.prompt('Copiá el alias:', alias); } }, className: "finance-link alias", title: tx.paymentAlias }, "Copiar alias"),
                             tx.type === 'expense' && tx.paymentUrl && React.createElement("a", { href: /^(https?:)?\/\//i.test(tx.paymentUrl) ? tx.paymentUrl : ('https://' + tx.paymentUrl), target: "_blank", rel: "noopener noreferrer", onClick: e => e.stopPropagation(), className: "finance-link" }, "Pagar")),
@@ -646,7 +775,7 @@ const GroupedList = ({ transactions, monthIndex, year, onSelect, onEdit, groupMe
                             tx.type === 'income' ? '+' : '',
                             "$",
                             tx.currentAmt.toLocaleString('es-AR'))),
-                    React.createElement("div", { className: "flex justify-between items-center mt-1" },
+                    React.createElement("div", { className: "finance-tx-meta" },
                         React.createElement("p", { className: 'finance-tx-category' }, tx.category),
                         tx.quotaInfo && (React.createElement("div", { className: "finance-quota" },
                             React.createElement("span", { className: 'font-mono' },
@@ -1321,6 +1450,32 @@ const App = () => {
         (t.groupName || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
         (t.category || "").toLowerCase().includes(searchQuery.toLowerCase()));
 
+    useEffect(() => {
+        const open = showModal || showImportModal || showGroupModal || !!showReceipt;
+        if (!open) return;
+        const previous = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        const viewport = window.visualViewport;
+        const fitEditor = () => {
+            const editor = document.querySelector('.finance-editor');
+            if (!editor || !viewport || window.innerWidth > 1024) return;
+            editor.style.height = viewport.height + 'px';
+            editor.style.top = viewport.offsetTop + 'px';
+            editor.style.bottom = 'auto';
+        };
+        if (viewport) {
+            viewport.addEventListener('resize', fitEditor);
+            viewport.addEventListener('scroll', fitEditor);
+            fitEditor();
+        }
+        return () => {
+            document.body.style.overflow = previous;
+            if (viewport) {
+                viewport.removeEventListener('resize', fitEditor);
+                viewport.removeEventListener('scroll', fitEditor);
+            }
+        };
+    }, [showModal, showImportModal, showGroupModal, showReceipt]);
     const navigationItems = [
         { id: 'dashboard', label: 'Resumen', mobile: 'Hoy', icon: Icons.ChartPie, title: 'Resumen mensual', subtitle: 'Tu dinero, tus gastos y tus próximos pagos.' },
         { id: 'future', label: 'Proyección', mobile: 'Futuro', icon: Icons.Calendar, title: 'Proyección de gastos', subtitle: 'Consultá los compromisos de los próximos meses.' },
@@ -1330,7 +1485,7 @@ const App = () => {
     ];
     const currentScreen = navigationItems.find(item => item.id === view) || navigationItems[0];
     const goToScreen = id => { setView(id); if (id === 'dashboard') setSelectedFutureMonth(null); };
-    const navItem = (item, mobile = false) => React.createElement("button", { key: item.id, type: "button", onClick: () => goToScreen(item.id), "aria-current": view === item.id ? "page" : undefined, title: item.label }, React.createElement(item.icon, { size: 20 }), React.createElement("span", null, mobile ? item.mobile : item.label));
+    const navItem = (item, mobile = false) => React.createElement("button", { key: item.id, type: "button", onClick: () => goToScreen(item.id), "aria-current": view === item.id ? "page" : undefined, title: item.label, "data-section":item.id }, React.createElement(item.icon, { size: 20 }), React.createElement("span", null, mobile ? item.mobile : item.label));
     return (React.createElement("div", { className: "finance-shell" },
         fixedMonthStr && React.createElement("div", { className: "fixed top-0 left-0 right-0 bg-emerald-600 text-white text-center text-[10px] font-bold py-1 z-50 flex justify-center items-center gap-2" }, React.createElement(Icons.Pin, { size: 12 }), "Mes fijado manualmente"),
         React.createElement("aside", { className: "finance-sidebar", "aria-label": "Navegación principal" },
@@ -1430,7 +1585,7 @@ const App = () => {
                             "\u00DAltima cuota en ",
                             parseDate(`${finishMonthStr}-01`).toLocaleString('es-ES', { month: 'long', year: 'numeric' })),
                         React.createElement("p", { className: "text-sm text-slate-400 mt-1" }, "Estos gastos llegan a su \u00FAltima cuota en el mes seleccionado.")),
-                    finishingPayments.items.map(tx => (React.createElement("div", { key: tx.id, onClick: () => setShowReceipt(tx), className: "neo-panel p-4 md:p-5 flex items-center gap-4 cursor-pointer border-l-4 hover:brightness-110 transition-all", style: { borderLeftColor: tx.color || '#10b981' } },
+                    finishingPayments.items.map(tx => (React.createElement("div", { key: tx.id, onClick: () => setShowReceipt(tx), className: "neo-panel finance-detail-row p-4 md:p-5 flex items-center gap-4 cursor-pointer border-l-4 transition-all", style: { borderLeftColor: tx.color || '#10b981', "--hover-color":tx.color || "#10b981" } },
                         React.createElement("div", { className: "w-12 h-12 rounded-full flex-shrink-0 flex items-center justify-center overflow-hidden shadow-inner", style: { backgroundColor: tx.color || '#1e3a8a' } },
                             React.createElement("div", { className: "text-white flex items-center justify-center w-full h-full" }, renderIconOrImage(tx))),
                         React.createElement("div", { className: "flex-1 min-w-0" },
@@ -1539,7 +1694,7 @@ const App = () => {
                         React.createElement("h3", { className: "font-bold text-rose-300 mb-6 uppercase tracking-wider flex items-center gap-2" },
                             React.createElement(Icons.TrendingUp, { size: 18 }),
                             " Gastos M\u00E1s Caros"),
-                        React.createElement("div", { className: "flex-1 overflow-y-auto space-y-4 pr-2" }, insights.mostExpensive.length === 0 ? React.createElement("p", { className: "text-white/50 text-sm" }, "No hay gastos activos.") : insights.mostExpensive.map(t => (React.createElement("div", { key: t.id, className: "flex justify-between items-center neo-inset p-4 border-l-4", style: { borderLeftColor: t.color || '#ef4444' } },
+                        React.createElement("div", { className: "flex-1 overflow-y-auto space-y-4 pr-2" }, insights.mostExpensive.length === 0 ? React.createElement("p", { className: "text-white/50 text-sm" }, "No hay gastos activos.") : insights.mostExpensive.map(t => (React.createElement("div", { key: t.id, className: "finance-detail-row flex justify-between items-center neo-inset p-4 border-l-4", style: { borderLeftColor: t.color || '#ef4444', "--hover-color":t.color || "#ef4444" } },
                             React.createElement("span", { className: "text-sm font-medium text-white truncate max-w-[60%]" }, t.description),
                             React.createElement("span", { className: "text-sm font-bold text-rose-300 whitespace-nowrap" },
                                 "$",
@@ -1548,7 +1703,7 @@ const App = () => {
                         React.createElement("h3", { className: "font-bold text-emerald-300 mb-6 uppercase tracking-wider flex items-center gap-2" },
                             React.createElement(Icons.Award, { size: 18 }),
                             " Cerca de Terminar"),
-                        React.createElement("div", { className: "flex-1 overflow-y-auto space-y-4 pr-2" }, insights.closestToFinish.length === 0 ? React.createElement("p", { className: "text-white/50 text-sm" }, "No hay cuotas por terminar.") : insights.closestToFinish.map(t => (React.createElement("div", { key: t.id, className: "flex justify-between items-center neo-inset p-4 border-l-4 border-emerald-400" },
+                        React.createElement("div", { className: "flex-1 overflow-y-auto space-y-4 pr-2" }, insights.closestToFinish.length === 0 ? React.createElement("p", { className: "text-white/50 text-sm" }, "No hay cuotas por terminar.") : insights.closestToFinish.map(t => (React.createElement("div", { key: t.id, className: "finance-detail-row flex justify-between items-center neo-inset p-4 border-l-4 border-emerald-400", style:{"--hover-color":t.color || "#10b981"} },
                             React.createElement("div", { className: "truncate pr-2" },
                                 React.createElement("div", { className: "text-sm font-medium text-white truncate" }, t.description),
                                 React.createElement("div", { className: "text-xs text-emerald-200 mt-1 font-mono" },
@@ -1562,7 +1717,7 @@ const App = () => {
                         React.createElement("h3", { className: "font-bold text-amber-300 mb-6 uppercase tracking-wider flex items-center gap-2" },
                             React.createElement(Icons.Clock, { size: 18 }),
                             " Deudas a Largo Plazo (>$20k)"),
-                        React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto pr-2" }, insights.longestRemaining.length === 0 ? React.createElement("p", { className: "text-white/50 text-sm" }, "Todo libre por ahora.") : insights.longestRemaining.map(t => (React.createElement("div", { key: t.id, className: "flex justify-between items-center neo-inset p-4 border-l-4 border-amber-400" },
+                        React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto pr-2" }, insights.longestRemaining.length === 0 ? React.createElement("p", { className: "text-white/50 text-sm" }, "Todo libre por ahora.") : insights.longestRemaining.map(t => (React.createElement("div", { key: t.id, className: "finance-detail-row flex justify-between items-center neo-inset p-4 border-l-4 border-amber-400", style:{"--hover-color":t.color || "#d97706"} },
                             React.createElement("div", { className: "truncate pr-2" },
                                 React.createElement("div", { className: "text-sm font-medium text-white truncate" }, t.description),
                                 React.createElement("div", { className: "text-xs text-amber-200 mt-1 font-mono" },
@@ -1572,7 +1727,7 @@ const App = () => {
                             React.createElement("span", { className: "text-sm font-bold text-amber-300 whitespace-nowrap" },
                                 "$",
                                 (t.amount / t.installments).toLocaleString('es-AR'))))))))))),
-        showImportModal && (React.createElement("div", { className: "fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm px-4" },
+        showImportModal && (React.createElement("div", { className: "finance-overlay finance-import", role:"dialog", "aria-modal":true },
             React.createElement("div", { className: "neo-page-panel w-full max-w-lg p-6 animate-in flex flex-col h-[80vh]" },
                 React.createElement("div", { className: "flex justify-between items-center mb-4" },
                     React.createElement("h3", { className: "font-bold text-white text-lg" }, "Importar Datos"),
@@ -1587,22 +1742,22 @@ const App = () => {
                         React.createElement(Icons.Check, { size: 18 }),
                         " Procesar")))))),
         React.createElement(ReceiptModal, { tx: showReceipt, onClose: () => setShowReceipt(null), onEdit: openEdit }),
-        showModal && (React.createElement("div", { className: "fixed inset-0 z-[100] flex flex-col bg-[#0b1120]" },
-            React.createElement("div", { className: "w-full h-full flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200" },
-                React.createElement("div", { className: "p-5 flex justify-between items-center bg-[#1e3a8a] shadow-lg shrink-0" },
+        showModal && (React.createElement("div", { className: "finance-overlay finance-editor", role:"dialog", "aria-modal":true },
+            React.createElement("div", { className: "finance-editor-window" },
+                React.createElement("div", { className: "finance-editor-head" },
                     React.createElement("h3", { className: "font-bold text-white flex items-center gap-3" },
                         React.createElement("div", { className: "p-2 bg-white/10 rounded-full text-white" }, editingId ? React.createElement(Icons.Edit3, { size: 16 }) : React.createElement(Icons.Plus, { size: 16 })),
                         " ",
                         editingId ? 'Editar' : 'Nuevo'),
                     React.createElement("button", { onClick: () => setShowModal(false), className: "p-2 bg-black/20 hover:bg-black/40 rounded-full text-white transition-colors" },
                         React.createElement(Icons.X, { size: 18 }))),
-                React.createElement("div", { className: "p-4 md:p-8 overflow-y-auto flex-1 space-y-6 max-w-4xl mx-auto w-full" },
+                React.createElement("div", { className: "finance-editor-body space-y-6" },
                     React.createElement("div", { className: "flex neo-inset p-1" },
                         React.createElement("button", { onClick: () => setFormData({ ...formData, type: 'expense' }), className: `flex-1 py-3 rounded-lg text-sm font-bold transition-all ${formData.type === 'expense' ? 'neo-panel text-white' : 'text-blue-300'}` }, "Gasto"),
                         React.createElement("button", { onClick: () => setFormData({ ...formData, type: 'income', color: '#10b981' }), className: `flex-1 py-3 rounded-lg text-sm font-bold transition-all ${formData.type === 'income' ? 'bg-emerald-600 text-white shadow-md' : 'text-blue-300'}` }, "Ingreso")),
                     React.createElement("div", { className: "text-center py-4" },
                         React.createElement("label", { className: "text-xs text-blue-200 uppercase font-bold tracking-widest" }, "Monto Total"),
-                        React.createElement("input", { type: "number", placeholder: "0", value: formData.amount, onChange: e => setFormData({ ...formData, amount: e.target.value }), className: "bg-transparent text-5xl md:text-6xl font-bold text-center text-white w-full focus:outline-none placeholder:text-white/50 mt-2", autoFocus: true })),
+                        React.createElement("input", { type: "number", placeholder: "0", value: formData.amount, onChange: e => setFormData({ ...formData, amount: e.target.value }), className: "bg-transparent text-5xl md:text-6xl font-bold text-center text-white w-full focus:outline-none placeholder:text-white/50 mt-2", inputMode:"decimal", autoFocus: typeof window.matchMedia === "function" && window.matchMedia("(pointer:fine)").matches })),
                     formData.type === 'expense' && (React.createElement("div", { className: "flex gap-2 overflow-x-auto pb-2" }, [{ id: 'one-time', label: 'Único' }, { id: 'fixed', label: 'Fijo' }, { id: 'credit', label: 'Tarjeta' }].map(opt => (React.createElement("button", { key: opt.id, onClick: () => setFormData({ ...formData, subtype: opt.id }), className: `px-5 py-3 rounded-xl text-xs font-bold transition-all ${formData.subtype === opt.id ? 'neo-inset text-white' : 'neo-panel text-blue-200'}` }, opt.label))))),
                     React.createElement("div", { className: `neo-page-panel p-4 border ${formData.isExternal ? 'border-amber-400/60 bg-amber-500/10' : 'border-white/10'}` },
                         React.createElement("label", { className: "flex items-center justify-between cursor-pointer" },
@@ -1704,13 +1859,13 @@ const App = () => {
                                 formData.imageAsIcon && (React.createElement("div", { className: "flex items-center gap-2" },
                                     React.createElement("span", { className: "text-xs text-white/70" }, "Color silueta:"),
                                     React.createElement("input", { type: "color", value: formData.imageColor || '#ffffff', onChange: e => setFormData({ ...formData, imageColor: e.target.value }), className: "bg-transparent border border-white/20 rounded p-0 w-6 h-6 outline-none cursor-pointer" })))))))),
-                React.createElement("div", { className: "p-5 flex gap-4 bg-[#0b1120] border-t border-white/5 shrink-0 max-w-4xl mx-auto w-full" },
+                React.createElement("div", { className: "finance-editor-footer" },
                     editingId && React.createElement("button", { onClick: deleteTx, className: "neo-panel w-14 h-14 flex items-center justify-center text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors", title: "Eliminar" },
                         React.createElement(Icons.Trash2, { size: 24 })),
                     React.createElement("button", { onClick: saveTx, className: "flex-1 bg-blue-600 text-white font-bold rounded-xl py-4 flex items-center justify-center gap-2 hover:brightness-110 transition-all uppercase tracking-widest shadow-[0_0_20px_rgba(37,99,235,0.4)]" },
                         React.createElement(Icons.Check, { size: 20 }),
                         " Guardar"))))),
-        showGroupModal && (React.createElement("div", { className: "fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm px-4" },
+        showGroupModal && (React.createElement("div", { className: "finance-overlay finance-group-editor", role:"dialog", "aria-modal":true },
             React.createElement("div", { className: "neo-page-panel w-full max-w-sm p-6 animate-in" },
                 React.createElement("h3", { className: "text-lg font-bold text-white mb-4" }, "Editar Grupo"),
                 React.createElement("label", { className: "text-xs text-slate-400 uppercase font-bold" }, "Nombre del Grupo"),
