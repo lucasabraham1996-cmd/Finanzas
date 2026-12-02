@@ -42,6 +42,7 @@
       @media(max-width:1024px){.finance-mobile-nav{grid-template-columns:repeat(2,minmax(0,1fr)) 40px repeat(4,minmax(0,1fr))!important}.finance-mobile-nav button{font-size:9px!important}}
       .wb-row{grid-template-columns:minmax(150px,1.5fr) minmax(55px,.6fr) minmax(85px,1fr) minmax(80px,.8fr) minmax(95px,1fr) 30px}.wb-row .wb-check-label{display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer}.wb-row .wb-check-label input{width:19px;height:19px;min-width:19px;accent-color:#087c73;cursor:pointer}.wb-check-label b{overflow-wrap:anywhere}.wb-bought{background:#edf8f1;border-radius:8px;padding-left:7px;padding-right:7px}.wb-bought .wb-check-label b{text-decoration:line-through;color:#56796b}.wb-delete{display:grid;place-items:center;color:#a43b4a;width:30px;height:32px;border-radius:7px}.wb-delete:hover{background:#fcecf0}.wb-progress{margin:12px 0 17px;font-size:12px;color:#526779}.wb-progress b{color:#087c73}.wb-track{height:8px;background:#e3e9ee;border-radius:20px;overflow:hidden;margin-top:8px}.wb-track>div{height:100%;background:#087c73;border-radius:20px;transition:width .18s}.wb-add-form{margin-top:18px;padding:14px;border:1px dashed #a9cfc2;border-radius:12px;background:#f5fbf8}.wb-add-form h3{font-weight:800;font-size:14px;margin-bottom:10px}.wb-add-fields{display:grid;grid-template-columns:minmax(140px,2fr) minmax(65px,.65fr) minmax(100px,1fr) auto;gap:9px;align-items:end}.wb-add-fields label{min-width:0;display:grid;gap:4px}.wb-add-fields label span{font-size:11px;color:#526779;font-weight:600}.wb-add-fields input{width:100%;background:#fff;border:1px solid #d9e3e8;border-radius:8px;padding:9px;font-size:13px}.wb-add-fields button{min-height:39px}
       @media(max-width:650px){.wb-row{grid-template-columns:repeat(3,minmax(0,1fr)) 28px;gap:6px}.wb-row .wb-check-label{grid-column:1 / 3;grid-row:1}.wb-row .wb-planned{grid-column:3;grid-row:1}.wb-row .wb-delete{grid-column:4;grid-row:1}.wb-row>label:not(.wb-check-label){grid-row:2}.wb-add-fields{grid-template-columns:1fr 1fr}.wb-add-fields label:first-child{grid-column:1/-1}.wb-add-fields button{grid-column:1/-1}.wb-progress .wb-heading{gap:4px}}
+      .wb-scope{display:grid;gap:8px;border:1px solid #d9e3e8;border-radius:12px;padding:14px;margin-top:16px;background:#f7faf9}.wb-scope h3{font-weight:800;font-size:14px;color:#192b3b}.wb-scope label{display:flex;align-items:center;gap:10px;padding:9px;background:#fff;border:1px solid #e3e9ee;border-radius:9px;cursor:pointer}.wb-scope label:has(input:checked){border-color:#75bda8;background:#eaf8f1}.wb-scope input{width:18px;height:18px;flex:none;accent-color:#087c73}.wb-scope span{min-width:0}.wb-scope b,.wb-scope small{display:block}.wb-scope b{font-size:13px;color:#192b3b}.wb-scope small{font-size:11px;color:#627386;line-height:1.4}
     </style>
     <style id="finanzas-studio">
       :root{--bg-page:#f5f7fa;--bg-card:#fff;--ink:#192b3b;--muted:#627386;--primary:#087c73;--line:#e3e9ee;--soft:#f0f4f7;--green:#087956;--red:#b52e46;--amber:#925b14;--shadow-page-dark:transparent;--shadow-page-light:transparent;color-scheme:light}
@@ -839,6 +840,28 @@ const wbWeek = (records,w) => {
 };
 const wbMonth = (records,y,m) => wbWeeks(y,m).filter(w=>w.key>=WEEKLY_START).map(w=>wbWeek(records,w));
 const wbMonthTotal = (records,y,m) => wbMonth(records,y,m).reduce((s,w)=>s+w.expense,0);
+// El alcance mensual copia únicamente el plan; cada semana conserva sus gastos reales.
+const wbWeekFactor=(w,id)=>id==='futbol'?w.fridays:id==='luchi'?w.saturdays:w.days/7;
+const wbMonthPlanRecords=(records,weeks,source,rows)=>{
+    const fallback=wbTemplate(records,source.key);
+    const base=rows.map(r=>{
+        const factor=wbWeekFactor(source,r.id);
+        const original=fallback.find(x=>x.id===r.id);
+        const normalQty=factor>0?wbNum(r.qty)/factor:(wbNum(r.qty)>0?wbNum(r.qty):wbNum(original?.qty));
+        return {id:r.id,label:r.label,qty:normalQty,price:wbNum(r.price)};
+    });
+    return weeks.filter(w=>!w.closed).map(w=>{
+        if(w.key===source.key)return {kind:'weeklyBudget',weekKey:w.key,rows,closed:false};
+        const next=base.map(r=>{
+            const previous=w.rows.find(x=>x.id===r.id);
+            return {...r,qty:Math.round(r.qty*wbWeekFactor(w,r.id)*10000)/10000,actual:previous?.actual??null,checked:!!previous?.checked};
+        });
+        // No borrar gastos históricos de conceptos que ya no están en el nuevo plan.
+        w.rows.filter(r=>!base.some(x=>x.id===r.id)&&(r.checked||r.actual!==null&&r.actual!==undefined))
+            .forEach(r=>next.push({...r,qty:0}));
+        return {kind:'weeklyBudget',weekKey:w.key,rows:next,closed:false};
+    });
+};
 const WeeklyBudgetPanel = ({date,records,ready,error,onSave}) => {
     const h=React.createElement;
     const y=date.getFullYear(),m=date.getMonth();
@@ -850,6 +873,7 @@ const WeeklyBudgetPanel = ({date,records,ready,error,onSave}) => {
     const [draft,setDraft]=useState(null);
     const [busy,setBusy]=useState(false);
     const [status,setStatus]=useState('');
+    const [saveScope,setSaveScope]=useState('week');
     const [newLabel,setNewLabel]=useState('');
     const [newQty,setNewQty]=useState('1');
     const [newPrice,setNewPrice]=useState('');
@@ -899,14 +923,17 @@ const WeeklyBudgetPanel = ({date,records,ready,error,onSave}) => {
         if(!ready||busy||!week)return;
         if(mode==='close'&&!window.confirm('Al cerrar, el gasto mensual de esta semana será el gasto real registrado. Los importes reales vacíos cuentan como cero. ¿Confirmás?'))return;
         if(mode==='template'&&!window.confirm('Usar estas cantidades y precios como base para las próximas semanas sin modificar las semanas anteriores ni las ya guardadas. ¿Confirmás?'))return;
+        if(mode==='month'&&(week.closed||!window.confirm('¿Aplicar los conceptos, cantidades y precios a todas las semanas abiertas de '+date.toLocaleString('es-AR',{month:'long',year:'numeric'})+'? Las compras, gastos reales y semanas cerradas se conservan. No modifica otros meses.')))return;
         setBusy(true);setStatus('');
         try{
             const clean=cleanRows(rows);
-            if(mode==='template'){
+            if(mode==='month'){
+                await onSave(wbMonthPlanRecords(records,weeks,week,clean));
+            }else if(mode==='template'){
                 const next=toLocalDateString(new Date(y,m,week.end+1));
                 await onSave([{kind:'weeklyBudget',weekKey:week.key,rows:clean,closed:week.closed},{kind:'weeklyTemplate',weekKey:next,rows:clean.map(({actual,checked,...r})=>r)}]);
             }else await onSave([{kind:'weeklyBudget',weekKey:week.key,rows:clean,closed:mode==='close'?true:mode==='reopen'?false:week.closed}]);
-            setDraft(null);setStatus(mode==='template'?'Semana y nueva plantilla guardadas.':mode==='close'?'Semana cerrada.':mode==='reopen'?'Semana reabierta.':'Cambios guardados.');
+            setDraft(null);setStatus(mode==='month'?'Presupuesto guardado en '+weeks.filter(w=>!w.closed).length+' semanas abiertas del mes. Los gastos reales se conservaron.':mode==='template'?'Semana y nueva plantilla guardadas.':mode==='close'?'Semana cerrada.':mode==='reopen'?'Semana reabierta.':'Cambios guardados.');
         }catch(e){console.error(e);setStatus('No se pudo guardar. Revisá la conexión y volvé a intentar.');}finally{setBusy(false);}
     };
     if(!week)return h('div',{className:'wb-card'},'El presupuesto semanal comienza en diciembre de 2026.');
@@ -930,9 +957,12 @@ const WeeklyBudgetPanel = ({date,records,ready,error,onSave}) => {
                 h('label',null,h('span',null,'Cantidad'),h('input',{type:'number',min:0,step:'any',required:true,value:newQty,disabled:busy,onChange:e=>setNewQty(e.target.value)})),
                 h('label',null,h('span',null,'Precio unitario ($)'),h('input',{type:'number',min:0,step:'any',required:true,placeholder:'0',value:newPrice,disabled:busy,onChange:e=>setNewPrice(e.target.value)})),
                 h('button',{className:'finance-primary',type:'submit',disabled:!ready||busy||!newLabel.trim()},h(Icons.Plus,{size:17}),'Agregar')),
-                h('p',{className:'wb-note'},'El concepto se agrega a esta semana. Para repetirlo en las siguientes, guardá como plantilla futura.')),
+                h('p',{className:'wb-note'},'El concepto se agrega a esta semana. Para repetirlo en el mes, elegí Todas las semanas del mes al guardar; para meses futuros, guardá como plantilla futura.')),
             h('p',{className:'wb-note'},'Tildá una compra para registrar su importe previsto (o el gasto real que ingresaste). Podés corregir el gasto real o cargar una compra parcial sin tildar; guardá los cambios manuales. Destildar quita el gasto. No dupliques estos consumos como movimientos de tarjeta o gastos fijos.'),
-            h('div',{className:'wb-actions'},week.closed?h('button',{className:'finance-primary',disabled:!ready||busy,onClick:()=>save('reopen')},'Reabrir semana'):h(React.Fragment,null,h('button',{className:'finance-primary',disabled:!ready||busy,onClick:()=>save('week')},busy?'Guardando…':'Guardar semana'),h('button',{className:'finance-tool',disabled:!ready||busy||week.days!==7||week.endKey<today,onClick:()=>save('template')},'Guardar como plantilla futura'),h('button',{className:'finance-tool',disabled:!ready||busy||week.key>today,onClick:()=>save('close')},'Cerrar semana'))),
+            !week.closed&&h('div',{className:'wb-scope'},h('h3',null,'¿Dónde guardar el presupuesto?'),
+                h('label',null,h('input',{type:'radio',name:'wb-save-scope',checked:saveScope==='week',disabled:busy,onChange:()=>setSaveScope('week')}),h('span',null,h('b',null,'Solo esta semana'),h('small',null,'Los cambios se aplican del '+week.start+' al '+week.end+'.'))),
+                h('label',null,h('input',{type:'radio',name:'wb-save-scope',checked:saveScope==='month',disabled:busy,onChange:()=>setSaveScope('month')}),h('span',null,h('b',null,'Todas las semanas del mes'),h('small',null,date.toLocaleString('es-AR',{month:'long',year:'numeric'})+' · '+weeks.filter(w=>!w.closed).length+' semanas abiertas. No copia compras realizadas ni modifica semanas cerradas.')))),
+            h('div',{className:'wb-actions'},week.closed?h('button',{className:'finance-primary',disabled:!ready||busy,onClick:()=>save('reopen')},'Reabrir semana'):h(React.Fragment,null,h('button',{className:'finance-primary',disabled:!ready||busy,onClick:()=>save(saveScope)},busy?'Guardando…':saveScope==='month'?'Guardar todo el mes':'Guardar semana'),h('button',{className:'finance-tool',disabled:!ready||busy||week.days!==7||week.endKey<today,onClick:()=>save('template')},'Guardar como plantilla futura'),h('button',{className:'finance-tool',disabled:!ready||busy||week.key>today,onClick:()=>save('close')},'Cerrar semana'))),
             h('p',{role:'status',className:'wb-note'},error||(!ready?'Conectando con Firebase…':status|| (dirty?'Cambios pendientes de guardar.':'Los cambios guardados se sincronizan con tu cuenta.')))
         )
     );
