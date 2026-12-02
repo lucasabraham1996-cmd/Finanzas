@@ -36,6 +36,11 @@
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
     
+    <style id="weekly-budget-style">
+      .wb-wrap{display:grid;gap:16px}.wb-card{background:#fff;border:1px solid #e3e9ee;border-radius:17px;padding:20px;min-width:0}.wb-card h2{font-weight:800;font-size:17px;color:#192b3b;margin:0 0 10px}.wb-hero{background:linear-gradient(135deg,#163b40,#185a56);color:white;border-radius:19px;padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:18px}.wb-hero small,.wb-hero span{display:block;color:#c1e7dd;font-size:12px}.wb-hero strong{display:block;font-size:clamp(24px,4vw,36px);font-weight:800;letter-spacing:-.045em}.wb-weeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}.wb-weeks button{border:1px solid #e3e9ee;border-radius:11px;padding:10px;text-align:left;display:grid;gap:3px;color:#192b3b}.wb-weeks button[aria-pressed=true]{background:#e2f6ee;border-color:#70b9a3}.wb-weeks span,.wb-weeks small,.wb-note{color:#627386;font-size:12px;line-height:1.5}.wb-weeks strong{font-size:16px}.wb-note{margin:9px 0}.wb-heading,.wb-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.wb-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 17px}.wb-summary div{background:#f0f4f7;border-radius:10px;padding:10px}.wb-summary small{display:block;font-size:11px;color:#627386}.wb-summary strong{font-size:clamp(16px,2.4vw,23px);font-weight:800;color:#192b3b}.wb-row{display:grid;grid-template-columns:minmax(130px,1.4fr) minmax(60px,.65fr) minmax(85px,1fr) minmax(80px,.85fr) minmax(95px,1fr);align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e3e9ee;font-size:13px;color:#192b3b}.wb-row input{width:100%;border:1px solid #d9e3e8;border-radius:8px;padding:9px;background:#fff;font-size:13px}.wb-row label small{display:none}.wb-header{color:#627386;font-size:11px;font-weight:700}.wb-planned{font-weight:700}.wb-actions{justify-content:flex-start;margin-top:15px}.wb-summary-link{width:100%;display:flex;align-items:center;text-align:left;gap:12px;padding:16px;margin:0 0 18px;border:1px solid #b5dcd1;background:#effaf5;border-radius:13px;color:#087c73}.wb-summary-link div{flex:1;min-width:0}.wb-summary-link b,.wb-summary-link small{display:block}.wb-summary-link small{font-size:11px;color:#526779}.wb-summary-link strong{font-size:18px;white-space:nowrap}
+      @media(max-width:650px){.wb-card{padding:13px}.wb-hero{padding:15px;gap:12px}.wb-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 0}.wb-row>b{grid-column:span 2}.wb-row .wb-planned{grid-column:3;grid-row:1;text-align:right}.wb-row label small{display:block;font-size:10px;color:#627386}.wb-header{display:none}.wb-row input{padding:8px 5px}.wb-summary div{padding:8px 6px}.wb-summary-link strong{font-size:15px}}
+      @media(max-width:1024px){.finance-mobile-nav{grid-template-columns:repeat(2,minmax(0,1fr)) 40px repeat(4,minmax(0,1fr))!important}.finance-mobile-nav button{font-size:9px!important}}
+    </style>
     <style id="finanzas-studio">
       :root{--bg-page:#f5f7fa;--bg-card:#fff;--ink:#192b3b;--muted:#627386;--primary:#087c73;--line:#e3e9ee;--soft:#f0f4f7;--green:#087956;--red:#b52e46;--amber:#925b14;--shadow-page-dark:transparent;--shadow-page-light:transparent;color-scheme:light}
       *{box-sizing:border-box}
@@ -787,6 +792,105 @@ const GroupedList = ({ transactions, monthIndex, year, onSelect, onEdit, groupMe
     })));
 };
 // --- APP LOGIC ---
+
+/* Presupuesto semanal: registros separados de los movimientos, incluidos una sola vez en los totales. */
+const WEEKLY_START = '2026-12-01';
+const WEEKLY_DEFAULT = [
+    ['carne','Carne vacuna (kg)',1,25000],['pollo','Pollo (kg)',1,16000],
+    ['verduras','Verduras',1,12000],['frutas','Frutas',2,7000],
+    ['desayunos','Desayunos y meriendas',1,17000],['almacen','Almacén y condimentos',3,10000],
+    ['delivery','Delivery',1,30000],['combustible','Combustible',2,7000],
+    ['gustos','Gustos e imprevistos',1,15000],['futbol','Jugar al fútbol',1,15000],
+    ['luchi','Ver a Luchi',1,20000]
+].map(([id,label,qty,price])=>({id,label,qty,price}));
+const wbMoney = n => '$'+Math.round(n).toLocaleString('es-AR');
+const wbNum = v => Math.max(0, Math.min(100000000, Number(v)||0));
+const wbToday = () => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Cordoba',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+    return p.year+'-'+p.month+'-'+p.day;
+};
+const wbWeeks = (y,m) => {
+    const last = new Date(y,m+1,0).getDate(), out=[];
+    for(let start=1;start<=last;start+=7){
+        const end=Math.min(start+6,last);
+        let fridays=0,saturdays=0;
+        for(let d=start;d<=end;d++){const dow=new Date(y,m,d).getDay();if(dow===5)fridays++;if(dow===6)saturdays++;}
+        out.push({key:toLocalDateString(new Date(y,m,start)),endKey:toLocalDateString(new Date(y,m,end)),start,end,days:end-start+1,fridays,saturdays});
+    }
+    return out;
+};
+const wbTemplate = (records,key) => {
+    const t=records.filter(r=>r.kind==='weeklyTemplate'&&r.weekKey<=key).sort((a,b)=>b.weekKey.localeCompare(a.weekKey))[0];
+    return t&&Array.isArray(t.rows)?t.rows:WEEKLY_DEFAULT;
+};
+const wbBaseRows = (records,w) => wbTemplate(records,w.key).map(r=>({...r,
+    qty: Math.round(wbNum(r.qty)*(r.id==='futbol'?w.fridays:r.id==='luchi'?w.saturdays:w.days/7)*10000)/10000,
+    price:wbNum(r.price),actual:null
+}));
+const wbWeek = (records,w) => {
+    const saved=records.find(r=>r.kind==='weeklyBudget'&&r.weekKey===w.key);
+    const rows=saved&&Array.isArray(saved.rows)?saved.rows:wbBaseRows(records,w);
+    const planned=rows.reduce((s,r)=>s+Math.round(wbNum(r.qty)*wbNum(r.price)),0);
+    const actual=rows.reduce((s,r)=>s+wbNum(r.actual),0);
+    const closed=!!(saved&&saved.closed);
+    return {...w,rows,planned,actual,closed,hasActual:rows.some(r=>r.actual!==null&&r.actual!==undefined),expense:closed?actual:Math.max(planned,actual)};
+};
+const wbMonth = (records,y,m) => wbWeeks(y,m).filter(w=>w.key>=WEEKLY_START).map(w=>wbWeek(records,w));
+const wbMonthTotal = (records,y,m) => wbMonth(records,y,m).reduce((s,w)=>s+w.expense,0);
+const WeeklyBudgetPanel = ({date,records,ready,error,onSave}) => {
+    const h=React.createElement;
+    const y=date.getFullYear(),m=date.getMonth();
+    const today=wbToday();
+    const weeks=wbMonth(records,y,m);
+    const initial=(weeks.find(w=>w.key<=today&&today<=w.endKey)||weeks[0])?.key||'';
+    const [selected,setSelected]=useState(initial);
+    const week=weeks.find(w=>w.key===selected)||weeks.find(w=>w.key===initial);
+    const [draft,setDraft]=useState(null);
+    const [busy,setBusy]=useState(false);
+    const [status,setStatus]=useState('');
+    const rows=draft&&draft.key===week?.key?draft.rows:week?.rows||[];
+    const dirty=!!(draft&&draft.key===week?.key);
+    const planned=rows.reduce((s,r)=>s+Math.round(wbNum(r.qty)*wbNum(r.price)),0);
+    const actual=rows.reduce((s,r)=>s+wbNum(r.actual),0);
+    const monthTotal=weeks.reduce((s,w)=>s+w.expense,0);
+    const change=(id,field,value)=>setDraft({key:week.key,rows:rows.map(r=>r.id===id?{...r,[field]:value===''?(field==='actual'?null:''):wbNum(value)}:r)});
+    const choose=k=>{if(dirty&&!window.confirm('Hay cambios sin guardar. ¿Cambiar de semana igualmente?'))return;setDraft(null);setSelected(k);setStatus('');};
+    useEffect(()=>{const guard=e=>{if(dirty){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard);},[dirty]);
+    const save=async(mode)=>{
+        if(!ready||busy||!week)return;
+        if(mode==='close'&&!window.confirm('Al cerrar, el gasto mensual de esta semana será el gasto real registrado. Los importes reales vacíos cuentan como cero. ¿Confirmás?'))return;
+        if(mode==='template'&&!window.confirm('Usar estas cantidades y precios como base para las próximas semanas sin modificar las semanas anteriores ni las ya guardadas. ¿Confirmás?'))return;
+        setBusy(true);setStatus('');
+        try{
+            const clean=rows.map(r=>({...r,qty:wbNum(r.qty),price:wbNum(r.price),actual:r.actual===null||r.actual===undefined?null:wbNum(r.actual)}));
+            if(mode==='template'){
+                const next=toLocalDateString(new Date(y,m,week.end+1));
+                await onSave([{kind:'weeklyBudget',weekKey:week.key,rows:clean,closed:week.closed},{kind:'weeklyTemplate',weekKey:next,rows:clean.map(({actual,...r})=>r)}]);
+            }else await onSave([{kind:'weeklyBudget',weekKey:week.key,rows:clean,closed:mode==='close'?true:mode==='reopen'?false:week.closed}]);
+            setDraft(null);setStatus(mode==='template'?'Semana y nueva plantilla guardadas.':mode==='close'?'Semana cerrada.':mode==='reopen'?'Semana reabierta.':'Cambios guardados.');
+        }catch(e){console.error(e);setStatus('No se pudo guardar. Revisá la conexión y volvé a intentar.');}finally{setBusy(false);}
+    };
+    if(!week)return h('div',{className:'wb-card'},'El presupuesto semanal comienza en diciembre de 2026.');
+    return h('div',{className:'wb-wrap'},
+        h('div',{className:'wb-hero'},h('div',null,h('small',null,'Presupuesto de esta semana'),h('strong',null,wbMoney(planned)),h('span',null,'Incluye alimentación, combustible, gustos y hobbies')),h('div',null,h('small',null,'Gasto mensual contemplado'),h('strong',null,wbMoney(monthTotal)),h('span',null,'Incluido en Resumen y Proyección'))),
+        h('div',{className:'wb-card'},h('h2',null,'Semanas del mes'),h('div',{className:'wb-weeks'},weeks.map((w,i)=>h('button',{type:'button',key:w.key,onClick:()=>choose(w.key),'aria-pressed':w.key===week.key},h('b',null,'Semana '+(i+1)),h('span',null,w.start+' al '+w.end),h('strong',null,wbMoney(w.expense)),h('small',null,w.closed?'Cerrada':w.key<=today&&today<=w.endKey?'En curso':w.endKey<today?'Por revisar':'Prevista')))),h('p',{className:'wb-note'},'Cada semana nueva recupera la plantilla. Las semanas anteriores conservan sus cambios. La última semana se ajusta a los días del mes; fútbol el viernes y visita a Luchi el sábado como referencia.')),
+        h('div',{className:'wb-card'},
+            h('div',{className:'wb-heading'},h('div',null,h('h2',null,'Detalle · '+week.start+' al '+week.end),h('p',{className:'wb-note'},week.closed?'Semana cerrada: se contabiliza el gasto real.':'Se contabiliza el mayor entre presupuesto y gasto real, hasta cerrar la semana.')),h('button',{type:'button',className:'finance-tool',disabled:busy||week.closed,onClick:()=>{setDraft({key:week.key,rows:wbBaseRows(records,week).map(r=>({...r,actual:rows.find(a=>a.id===r.id)?.actual??null}))});setStatus('Plantilla restaurada; guardá para aplicar.');}},'Restaurar plantilla')),
+            h('div',{className:'wb-summary'},[['Previsto',planned],['Gastado',actual],['Disponible',planned-actual]].map(([label,n])=>h('div',{key:label},h('small',null,label),h('strong',{style:{color:n<0?'#b52e46':undefined}},wbMoney(n))))),
+            h('div',{className:'wb-table'},h('div',{className:'wb-row wb-header'},...['Concepto','Cantidad','Precio unit.','Previsto','Gasto real'].map(v=>h('span',{key:v},v))),
+                rows.map(r=>h('div',{className:'wb-row',key:r.id},h('b',null,r.label),h('label',null,h('small',null,'Cantidad'),h('input',{type:'number',min:0,step:'any',value:r.qty,disabled:busy||week.closed,onChange:e=>change(r.id,'qty',e.target.value),'aria-label':r.label+' cantidad'})),h('label',null,h('small',null,'Precio unitario'),h('input',{type:'number',min:0,step:'any',value:r.price,disabled:busy||week.closed,onChange:e=>change(r.id,'price',e.target.value),'aria-label':r.label+' precio'})),h('span',{className:'wb-planned'},wbMoney(Math.round(wbNum(r.qty)*wbNum(r.price)))),h('label',null,h('small',null,'Gasto real'),h('input',{type:'number',min:0,step:'any',placeholder:'Sin registrar',value:r.actual??'',disabled:busy||week.closed,onChange:e=>change(r.id,'actual',e.target.value),'aria-label':r.label+' gasto real'}))))),
+            h('p',{className:'wb-note'},'Ingresá el gasto real acumulado por categoría. No cargues estos mismos consumos otra vez como movimientos: si ya figuran en una tarjeta o gasto fijo, excluilos del presupuesto semanal para evitar duplicarlos.'),
+            h('div',{className:'wb-actions'},week.closed?h('button',{className:'finance-primary',disabled:!ready||busy,onClick:()=>save('reopen')},'Reabrir semana'):h(React.Fragment,null,h('button',{className:'finance-primary',disabled:!ready||busy,onClick:()=>save('week')},busy?'Guardando…':'Guardar semana'),h('button',{className:'finance-tool',disabled:!ready||busy||week.days!==7||week.endKey<today,onClick:()=>save('template')},'Guardar como plantilla futura'),h('button',{className:'finance-tool',disabled:!ready||busy||week.key>today,onClick:()=>save('close')},'Cerrar semana'))),
+            h('p',{role:'status',className:'wb-note'},error||(!ready?'Conectando con Firebase…':status|| (dirty?'Cambios pendientes de guardar.':'Los cambios guardados se sincronizan con tu cuenta.')))
+        )
+    );
+};
+const WeeklySummary = ({records,y,m,onOpen}) => {
+    const weeks=wbMonth(records,y,m);
+    if(!weeks.length)return null;
+    return React.createElement('button',{type:'button',className:'wb-summary-link',onClick:onOpen},React.createElement('div',null,React.createElement('b',null,'Presupuesto semanal'),React.createElement('small',null,'Alimentación, combustible, delivery y hobbies · incluido en gastos del mes')),React.createElement('strong',null,wbMoney(weeks.reduce((s,w)=>s+w.expense,0))),React.createElement(Icons.ChevronRight,{size:18}));
+};
+
 const App = () => {
     const [fixedMonthStr, setFixedMonthStr] = useState(localStorage.getItem('fixedMonthStr'));
     const [currentDate, setCurrentDate] = useState(() => {
@@ -800,6 +904,10 @@ const App = () => {
     const isMonthFixed = fixedMonthStr === `${currentDate.getFullYear()}-${currentDate.getMonth()}`;
     const [transactions, setTransactions] = useState([]);
     const [groupMeta, setGroupMeta] = useState([]);
+    const [weeklyRecords,setWeeklyRecords]=useState([]);
+    const [weeklyReady,setWeeklyReady]=useState(false);
+    const [weeklyError,setWeeklyError]=useState('');
+    const saveWeekly=async records=>{const {writeBatch,doc}=window.fb;const db=window.firebaseDB;const batch=writeBatch(db);records.forEach(r=>batch.set(doc(db,GROUPS_COL,'__'+r.kind+'__'+r.weekKey),r));await batch.commit();setWeeklyRecords(old=>[...old.filter(x=>!records.some(r=>r.kind===x.kind&&r.weekKey===x.weekKey)),...records]);};
     const [view, setView] = useState('dashboard');
     const [showUnpaidWidget, setShowUnpaidWidget] = useState(true);
     const [selectedFutureMonth, setSelectedFutureMonth] = useState(null);
@@ -914,7 +1022,7 @@ const App = () => {
                 signIn(auth).then(() => {
                     setDbReady(true);
                     onSnapshot(query(collection(db, TRANSACTIONS_COL), orderBy("date", "desc")), (snap) => setTransactions(snap.docs.map(d => ({ id: d.id, ...d.data() }))));
-                    onSnapshot(collection(db, GROUPS_COL), (snap) => setGroupMeta(snap.docs.map(d => d.data())));
+                    onSnapshot(collection(db, GROUPS_COL), (snap) => {const all=snap.docs.map(d=>d.data());setGroupMeta(all.filter(r=>r.kind!=='weeklyBudget'&&r.kind!=='weeklyTemplate'));setWeeklyRecords(all.filter(r=>r.kind==='weeklyBudget'||r.kind==='weeklyTemplate'));setWeeklyReady(true);setWeeklyError('');},e=>{console.error(e);setWeeklyReady(false);setWeeklyError('No se pudo sincronizar el presupuesto con Firebase.');});
                 }).catch(e => console.error(e));
             }
         };
@@ -961,11 +1069,12 @@ const App = () => {
             const key = insightFilterTarget === 'all' ? (t.category || 'Otros') : t.description;
             distMap[key] = (distMap[key] || 0) + val;
         });
+        if(insightFilterTarget==='all'){const weekly=wbMonthTotal(weeklyRecords,y,m);if(weekly>0)distMap['Presupuesto semanal']=(distMap['Presupuesto semanal']||0)+weekly;}
         const distribution = Object.entries(distMap)
             .map(([name, value], i) => ({ name, value, fill: COLOR_PALETTE[i % COLOR_PALETTE.length] }))
             .sort((a, b) => b.value - a.value);
         return { mostExpensive, closestToFinish, longestRemaining, distribution };
-    }, [transactions, insightFilterTarget, insightFilterValue]);
+    }, [transactions, insightFilterTarget, insightFilterValue,weeklyRecords]);
     const catCheckTotal = useMemo(() => {
         if (!selectedCatToCheck)
             return 0;
@@ -1138,8 +1247,9 @@ const App = () => {
             else
                 expense += val;
         });
-        return { expense, income, balance: income - expense };
-    }, [transactions, currentDate]);
+        const weekly=wbMonthTotal(weeklyRecords,y,m);expense+=weekly;
+        return { expense, income, balance: income - expense, weekly };
+    }, [transactions, currentDate,weeklyRecords]);
     // Total pendiente del mes visible: suma solo gastos que todavía NO fueron tachados en el mes seleccionado.
     const unpaidTotals = useMemo(() => {
         const m = currentDate.getMonth();
@@ -1176,10 +1286,11 @@ const App = () => {
                         tarjetas += val;
                 }
             });
+            total+=wbMonthTotal(weeklyRecords,y,m);
             data.push({ name: d.toLocaleString('es-ES', { month: 'short' }).toUpperCase() + " '" + y.toString().slice(2), total, tarjetas, index: m, year: y });
         }
         return data;
-    }, [transactions, currentDate]);
+    }, [transactions, currentDate,weeklyRecords]);
     const finishingPayments = useMemo(() => {
         if (!finishMonthStr)
             return { items: [], total: 0 };
@@ -1216,6 +1327,8 @@ const App = () => {
         const ws = XLSX.utils.json_to_sheet(data);
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "Finanzas");
+        const weeklyExport=wbMonth(weeklyRecords,currentDate.getFullYear(),currentDate.getMonth()).flatMap(w=>w.rows.map(r=>({Semana:w.key,Concepto:r.label,Cantidad:r.qty,Precio:r.price,Previsto:Math.round(wbNum(r.qty)*wbNum(r.price)),Real:r.actual??'',Cerrada:w.closed?'Sí':'No'})));
+        if(weeklyExport.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(weeklyExport),'Presupuesto semanal');
         XLSX.writeFile(wb, "Finanzas_Familia.xlsx");
     };
     const togglePaid = async (tx, monthIndex, year) => {
@@ -1481,7 +1594,8 @@ const App = () => {
         { id: 'future', label: 'Proyección', mobile: 'Futuro', icon: Icons.Calendar, title: 'Proyección de gastos', subtitle: 'Consultá los compromisos de los próximos meses.' },
         { id: 'finishing', label: 'Cuotas por terminar', mobile: 'Cuotas', icon: Icons.CheckSquare, title: 'Cuotas por terminar', subtitle: 'Revisá qué pagos llegan a su última cuota.' },
         { id: 'external', label: 'Movimientos ajenos', mobile: 'Ajeno', icon: Icons.Receipt, title: 'Movimientos ajenos', subtitle: 'Administrá lo que te deben y lo que debés.' },
-        { id: 'insights', label: 'Análisis', mobile: 'Análisis', icon: Icons.BarChart2, title: 'Análisis de gastos', subtitle: 'Entendé cómo se distribuyen tus movimientos.' }
+        { id: 'insights', label: 'Análisis', mobile: 'Análisis', icon: Icons.BarChart2, title: 'Análisis de gastos', subtitle: 'Entendé cómo se distribuyen tus movimientos.' },
+        { id: 'weekly', label: 'Presupuesto semanal', mobile: 'Semana', icon: Icons.Wallet, title: 'Presupuesto semanal', subtitle: 'Organizá las compras, las comidas y los hobbies de cada semana.' }
     ];
     const currentScreen = navigationItems.find(item => item.id === view) || navigationItems[0];
     const goToScreen = id => { setView(id); if (id === 'dashboard') setSelectedFutureMonth(null); };
@@ -1519,12 +1633,13 @@ const App = () => {
                 React.createElement("button",{onClick:()=>setShowUnpaidWidget(false),title:"Cerrar aviso","aria-label":"Cerrar aviso de falta pagar"},React.createElement(Icons.X,{size:15})))),
         React.createElement("main", { className: "finance-main" },
 
+            view === 'weekly' && React.createElement(WeeklyBudgetPanel,{key:currentDate.getFullYear()+'-'+currentDate.getMonth(),date:currentDate,records:weeklyRecords,ready:weeklyReady,error:weeklyError,onSave:saveWeekly}),
             view === 'dashboard' && (React.createElement("div", { className: "animate-in" },
                 React.createElement("section",{className:"finance-overview","aria-label":"Resumen de saldos"},
                     React.createElement("div",{className:"finance-balance"},
                         React.createElement("div",{className:"finance-balance-top"},React.createElement("span",null,"Saldo restante"),React.createElement("div",{className:"finance-balance-icon"},React.createElement(Icons.Wallet,{size:22}))),
                         React.createElement("h2",null,"$",dashboardTotals.balance.toLocaleString('es-AR')),
-                        React.createElement("div",{className:"finance-balance-foot"},React.createElement("span",null,"Ingresos menos gastos del mes"),React.createElement("span",null,"ARS"))),
+                        React.createElement("div",{className:"finance-balance-foot"},React.createElement("span",null,"Ingresos menos gastos y presupuesto semanal"),React.createElement("span",null,"ARS"))),
                     React.createElement("div",{className:"finance-metric-stack"},
                         React.createElement("div",{className:"finance-metric"},
                             React.createElement("div",{className:"finance-metric-icon"},React.createElement(Icons.TrendingUp,{size:24})),
@@ -1532,6 +1647,7 @@ const App = () => {
                         React.createElement("div",{className:"finance-metric expense"},
                             React.createElement("div",{className:"finance-metric-icon"},React.createElement(Icons.TrendingDown,{size:24})),
                             React.createElement("div",null,React.createElement("small",null,"A pagar"),React.createElement("strong",null,"-$",dashboardTotals.expense.toLocaleString('es-AR')))))),
+                React.createElement(WeeklySummary,{records:weeklyRecords,y:currentDate.getFullYear(),m:currentDate.getMonth(),onOpen:()=>goToScreen('weekly')}),
                 React.createElement("div",{className:"finance-movements-head"},
                     React.createElement("div",null,React.createElement("h2",null,"Movimientos"),React.createElement("p",null,checklistMode ? "Modo tachar pagos activado" : "Seleccioná un grupo para ver el detalle")),
                     React.createElement("div",{className:"finance-search"},React.createElement(Icons.Search,{size:19}),React.createElement("input",{value:searchQuery,onChange:e=>setSearchQuery(e.target.value),placeholder:"Buscar gasto, categoría o grupo…","aria-label":"Buscar movimientos"}),searchQuery && React.createElement("button",{onClick:()=>setSearchQuery(""),title:"Limpiar búsqueda","aria-label":"Limpiar búsqueda"},React.createElement(Icons.X,{size:16})))),
@@ -1565,6 +1681,7 @@ const App = () => {
                 React.createElement("button", { onClick: () => setSelectedFutureMonth(null), className: "neo-page-button px-4 py-2 text-blue-400 font-bold mb-6 flex items-center gap-2" },
                     React.createElement(Icons.ChevronLeft, { size: 20 }),
                     " Volver a Proyecci\u00F3n"),
+                React.createElement(WeeklySummary,{records:weeklyRecords,y:selectedFutureMonth.year,m:selectedFutureMonth.index,onOpen:()=>{setCurrentDate(new Date(selectedFutureMonth.year,selectedFutureMonth.index,1));goToScreen('weekly');}}),
                 React.createElement(GroupedList, { transactions: transactions, monthIndex: selectedFutureMonth.index, year: selectedFutureMonth.year, onSelect: setShowReceipt, onEdit: openEdit, groupMeta: groupMeta, onEditGroup: openGroupEdit, checklistMode: checklistMode, onTogglePaid: togglePaid, onToggleGroupPaid: toggleGroupPaid }))))),
             view === 'finishing' && (React.createElement("div", { className: "animate-in space-y-6" },
                 React.createElement(NeoCard, { className: "flex flex-col md:flex-row gap-4 items-end" },
@@ -1905,7 +2022,7 @@ const App = () => {
         React.createElement("nav",{className:"finance-mobile-nav","aria-label":"Navegación móvil"},
             navItem(navigationItems[0],true),navItem(navigationItems[1],true),
             React.createElement("button",{onClick:openAdd,className:"finance-mobile-add","aria-label":"Nuevo movimiento",title:"Nuevo movimiento"},React.createElement(Icons.Plus,{size:25})),
-            navItem(navigationItems[2],true),navItem(navigationItems[3],true),navItem(navigationItems[4],true))));
+            navItem(navigationItems[2],true),navItem(navigationItems[3],true),navItem(navigationItems[4],true),navItem(navigationItems[5],true))));
 
 };
 class AppErrorBoundary extends React.Component {
