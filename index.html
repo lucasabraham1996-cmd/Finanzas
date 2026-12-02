@@ -40,6 +40,8 @@
       .wb-wrap{display:grid;gap:16px}.wb-card{background:#fff;border:1px solid #e3e9ee;border-radius:17px;padding:20px;min-width:0}.wb-card h2{font-weight:800;font-size:17px;color:#192b3b;margin:0 0 10px}.wb-hero{background:linear-gradient(135deg,#163b40,#185a56);color:white;border-radius:19px;padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:18px}.wb-hero small,.wb-hero span{display:block;color:#c1e7dd;font-size:12px}.wb-hero strong{display:block;font-size:clamp(24px,4vw,36px);font-weight:800;letter-spacing:-.045em}.wb-weeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}.wb-weeks button{border:1px solid #e3e9ee;border-radius:11px;padding:10px;text-align:left;display:grid;gap:3px;color:#192b3b}.wb-weeks button[aria-pressed=true]{background:#e2f6ee;border-color:#70b9a3}.wb-weeks span,.wb-weeks small,.wb-note{color:#627386;font-size:12px;line-height:1.5}.wb-weeks strong{font-size:16px}.wb-note{margin:9px 0}.wb-heading,.wb-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.wb-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 17px}.wb-summary div{background:#f0f4f7;border-radius:10px;padding:10px}.wb-summary small{display:block;font-size:11px;color:#627386}.wb-summary strong{font-size:clamp(16px,2.4vw,23px);font-weight:800;color:#192b3b}.wb-row{display:grid;grid-template-columns:minmax(130px,1.4fr) minmax(60px,.65fr) minmax(85px,1fr) minmax(80px,.85fr) minmax(95px,1fr);align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e3e9ee;font-size:13px;color:#192b3b}.wb-row input{width:100%;border:1px solid #d9e3e8;border-radius:8px;padding:9px;background:#fff;font-size:13px}.wb-row label small{display:none}.wb-header{color:#627386;font-size:11px;font-weight:700}.wb-planned{font-weight:700}.wb-actions{justify-content:flex-start;margin-top:15px}.wb-summary-link{width:100%;display:flex;align-items:center;text-align:left;gap:12px;padding:16px;margin:0 0 18px;border:1px solid #b5dcd1;background:#effaf5;border-radius:13px;color:#087c73}.wb-summary-link div{flex:1;min-width:0}.wb-summary-link b,.wb-summary-link small{display:block}.wb-summary-link small{font-size:11px;color:#526779}.wb-summary-link strong{font-size:18px;white-space:nowrap}
       @media(max-width:650px){.wb-card{padding:13px}.wb-hero{padding:15px;gap:12px}.wb-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 0}.wb-row>b{grid-column:span 2}.wb-row .wb-planned{grid-column:3;grid-row:1;text-align:right}.wb-row label small{display:block;font-size:10px;color:#627386}.wb-header{display:none}.wb-row input{padding:8px 5px}.wb-summary div{padding:8px 6px}.wb-summary-link strong{font-size:15px}}
       @media(max-width:1024px){.finance-mobile-nav{grid-template-columns:repeat(2,minmax(0,1fr)) 40px repeat(4,minmax(0,1fr))!important}.finance-mobile-nav button{font-size:9px!important}}
+      .wb-row{grid-template-columns:minmax(150px,1.5fr) minmax(55px,.6fr) minmax(85px,1fr) minmax(80px,.8fr) minmax(95px,1fr) 30px}.wb-row .wb-check-label{display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer}.wb-row .wb-check-label input{width:19px;height:19px;min-width:19px;accent-color:#087c73;cursor:pointer}.wb-check-label b{overflow-wrap:anywhere}.wb-bought{background:#edf8f1;border-radius:8px;padding-left:7px;padding-right:7px}.wb-bought .wb-check-label b{text-decoration:line-through;color:#56796b}.wb-delete{display:grid;place-items:center;color:#a43b4a;width:30px;height:32px;border-radius:7px}.wb-delete:hover{background:#fcecf0}.wb-progress{margin:12px 0 17px;font-size:12px;color:#526779}.wb-progress b{color:#087c73}.wb-track{height:8px;background:#e3e9ee;border-radius:20px;overflow:hidden;margin-top:8px}.wb-track>div{height:100%;background:#087c73;border-radius:20px;transition:width .18s}.wb-add-form{margin-top:18px;padding:14px;border:1px dashed #a9cfc2;border-radius:12px;background:#f5fbf8}.wb-add-form h3{font-weight:800;font-size:14px;margin-bottom:10px}.wb-add-fields{display:grid;grid-template-columns:minmax(140px,2fr) minmax(65px,.65fr) minmax(100px,1fr) auto;gap:9px;align-items:end}.wb-add-fields label{min-width:0;display:grid;gap:4px}.wb-add-fields label span{font-size:11px;color:#526779;font-weight:600}.wb-add-fields input{width:100%;background:#fff;border:1px solid #d9e3e8;border-radius:8px;padding:9px;font-size:13px}.wb-add-fields button{min-height:39px}
+      @media(max-width:650px){.wb-row{grid-template-columns:repeat(3,minmax(0,1fr)) 28px;gap:6px}.wb-row .wb-check-label{grid-column:1 / 3;grid-row:1}.wb-row .wb-planned{grid-column:3;grid-row:1}.wb-row .wb-delete{grid-column:4;grid-row:1}.wb-row>label:not(.wb-check-label){grid-row:2}.wb-add-fields{grid-template-columns:1fr 1fr}.wb-add-fields label:first-child{grid-column:1/-1}.wb-add-fields button{grid-column:1/-1}.wb-progress .wb-heading{gap:4px}}
     </style>
     <style id="finanzas-studio">
       :root{--bg-page:#f5f7fa;--bg-card:#fff;--ink:#192b3b;--muted:#627386;--primary:#087c73;--line:#e3e9ee;--soft:#f0f4f7;--green:#087956;--red:#b52e46;--amber:#925b14;--shadow-page-dark:transparent;--shadow-page-light:transparent;color-scheme:light}
@@ -825,11 +827,11 @@ const wbTemplate = (records,key) => {
 };
 const wbBaseRows = (records,w) => wbTemplate(records,w.key).map(r=>({...r,
     qty: Math.round(wbNum(r.qty)*(r.id==='futbol'?w.fridays:r.id==='luchi'?w.saturdays:w.days/7)*10000)/10000,
-    price:wbNum(r.price),actual:null
+    price:wbNum(r.price),actual:null,checked:false
 }));
 const wbWeek = (records,w) => {
     const saved=records.find(r=>r.kind==='weeklyBudget'&&r.weekKey===w.key);
-    const rows=saved&&Array.isArray(saved.rows)?saved.rows:wbBaseRows(records,w);
+    const rows=(saved&&Array.isArray(saved.rows)?saved.rows:wbBaseRows(records,w)).map(r=>({...r,checked:typeof r.checked==='boolean'?r.checked:r.actual!==null&&r.actual!==undefined&&wbNum(r.actual)>=Math.round(wbNum(r.qty)*wbNum(r.price))}));
     const planned=rows.reduce((s,r)=>s+Math.round(wbNum(r.qty)*wbNum(r.price)),0);
     const actual=rows.reduce((s,r)=>s+wbNum(r.actual),0);
     const closed=!!(saved&&saved.closed);
@@ -848,13 +850,50 @@ const WeeklyBudgetPanel = ({date,records,ready,error,onSave}) => {
     const [draft,setDraft]=useState(null);
     const [busy,setBusy]=useState(false);
     const [status,setStatus]=useState('');
+    const [newLabel,setNewLabel]=useState('');
+    const [newQty,setNewQty]=useState('1');
+    const [newPrice,setNewPrice]=useState('');
     const rows=draft&&draft.key===week?.key?draft.rows:week?.rows||[];
     const dirty=!!(draft&&draft.key===week?.key);
     const planned=rows.reduce((s,r)=>s+Math.round(wbNum(r.qty)*wbNum(r.price)),0);
     const actual=rows.reduce((s,r)=>s+wbNum(r.actual),0);
-    const monthTotal=weeks.reduce((s,w)=>s+w.expense,0);
-    const change=(id,field,value)=>setDraft({key:week.key,rows:rows.map(r=>r.id===id?{...r,[field]:value===''?(field==='actual'?null:''):wbNum(value)}:r)});
-    const choose=k=>{if(dirty&&!window.confirm('Hay cambios sin guardar. ¿Cambiar de semana igualmente?'))return;setDraft(null);setSelected(k);setStatus('');};
+    const monthTotal=weeks.reduce((s,w)=>s+(w.key===week?.key?(w.closed?actual:Math.max(planned,actual)):w.expense),0);
+    const checkedCount=rows.filter(r=>r.checked).length;
+    const pending=rows.filter(r=>!r.checked).reduce((s,r)=>s+Math.max(0,Math.round(wbNum(r.qty)*wbNum(r.price))-wbNum(r.actual)),0);
+    const cleanRows=list=>list.map(r=>({...r,label:String(r.label||'Concepto').trim(),qty:wbNum(r.qty),price:wbNum(r.price),actual:r.actual===null||r.actual===undefined?null:wbNum(r.actual),checked:!!r.checked}));
+    const change=(id,field,value)=>{setDraft({key:week.key,rows:rows.map(r=>r.id===id?{...r,[field]:value===''?(field==='actual'?null:''):wbNum(value),...(field==='actual'&&value===''?{checked:false}:{})}:r)});setStatus('');};
+    const quickSave=async(next,message)=>{
+        if(!ready||busy||!week||week.closed)return false;
+        setDraft({key:week.key,rows:next});setBusy(true);setStatus('');
+        try{await onSave([{kind:'weeklyBudget',weekKey:week.key,rows:cleanRows(next),closed:false}]);setDraft(null);setStatus(message);return true;}
+        catch(e){console.error(e);setStatus('No se pudo guardar. Tus cambios siguen en pantalla; usá Guardar semana para reintentar.');return false;}
+        finally{setBusy(false);}
+    };
+    const toggleBought=r=>{
+        if(r.checked&&r.actual!==null&&r.actual!==undefined&&!window.confirm('¿Destildar y retirar este gasto del total gastado?'))return;
+        const next=rows.map(x=>x.id===r.id?{...x,checked:!x.checked,actual:x.checked?null:(x.actual??Math.round(wbNum(x.qty)*wbNum(x.price)))}:x);
+        quickSave(next,r.checked?'Compra destildada.':'Compra registrada.');
+    };
+    const addConcept=async e=>{
+        e.preventDefault();
+        const label=newLabel.trim();if(!label||!ready||busy||week.closed)return;
+        const qty=wbNum(newQty),price=wbNum(newPrice);
+        const id='custom-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+        setNewLabel('');setNewQty('1');setNewPrice('');
+        await quickSave([...rows,{id,label,qty,price,actual:null,checked:false}],'Concepto agregado a esta semana.');
+    };
+    const removeConcept=r=>{
+        if(!window.confirm('¿Eliminar '+r.label+' de esta semana?'+(wbNum(r.actual)>0?' También se quitará su gasto registrado.':'')))return;
+        quickSave(rows.filter(x=>x.id!==r.id),'Concepto eliminado de esta semana.');
+    };
+    const restore=()=>{
+        if(!window.confirm('¿Restaurar cantidades y precios de la plantilla? Se conservarán las compras registradas y los conceptos adicionales que tengan gasto real.'))return;
+        const base=wbBaseRows(records,week);
+        const next=base.map(r=>{const old=rows.find(a=>a.id===r.id);return {...r,actual:old?.actual??null,checked:!!old?.checked};});
+        rows.filter(r=>!base.some(b=>b.id===r.id)&&(r.checked||r.actual!==null&&r.actual!==undefined)).forEach(r=>next.push(r));
+        setDraft({key:week.key,rows:next});setStatus('Plantilla restaurada; guardá para aplicar.');
+    };
+    const choose=k=>{if(busy)return;if(dirty&&!window.confirm('Hay cambios sin guardar. ¿Cambiar de semana igualmente?'))return;setDraft(null);setSelected(k);setStatus('');setNewLabel('');setNewQty('1');setNewPrice('');};
     useEffect(()=>{const guard=e=>{if(dirty){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard);},[dirty]);
     const save=async(mode)=>{
         if(!ready||busy||!week)return;
@@ -862,10 +901,10 @@ const WeeklyBudgetPanel = ({date,records,ready,error,onSave}) => {
         if(mode==='template'&&!window.confirm('Usar estas cantidades y precios como base para las próximas semanas sin modificar las semanas anteriores ni las ya guardadas. ¿Confirmás?'))return;
         setBusy(true);setStatus('');
         try{
-            const clean=rows.map(r=>({...r,qty:wbNum(r.qty),price:wbNum(r.price),actual:r.actual===null||r.actual===undefined?null:wbNum(r.actual)}));
+            const clean=cleanRows(rows);
             if(mode==='template'){
                 const next=toLocalDateString(new Date(y,m,week.end+1));
-                await onSave([{kind:'weeklyBudget',weekKey:week.key,rows:clean,closed:week.closed},{kind:'weeklyTemplate',weekKey:next,rows:clean.map(({actual,...r})=>r)}]);
+                await onSave([{kind:'weeklyBudget',weekKey:week.key,rows:clean,closed:week.closed},{kind:'weeklyTemplate',weekKey:next,rows:clean.map(({actual,checked,...r})=>r)}]);
             }else await onSave([{kind:'weeklyBudget',weekKey:week.key,rows:clean,closed:mode==='close'?true:mode==='reopen'?false:week.closed}]);
             setDraft(null);setStatus(mode==='template'?'Semana y nueva plantilla guardadas.':mode==='close'?'Semana cerrada.':mode==='reopen'?'Semana reabierta.':'Cambios guardados.');
         }catch(e){console.error(e);setStatus('No se pudo guardar. Revisá la conexión y volvé a intentar.');}finally{setBusy(false);}
@@ -875,11 +914,24 @@ const WeeklyBudgetPanel = ({date,records,ready,error,onSave}) => {
         h('div',{className:'wb-hero'},h('div',null,h('small',null,'Presupuesto de esta semana'),h('strong',null,wbMoney(planned)),h('span',null,'Incluye alimentación, combustible, gustos y hobbies')),h('div',null,h('small',null,'Gasto mensual contemplado'),h('strong',null,wbMoney(monthTotal)),h('span',null,'Incluido en Resumen y Proyección'))),
         h('div',{className:'wb-card'},h('h2',null,'Semanas del mes'),h('div',{className:'wb-weeks'},weeks.map((w,i)=>h('button',{type:'button',key:w.key,onClick:()=>choose(w.key),'aria-pressed':w.key===week.key},h('b',null,'Semana '+(i+1)),h('span',null,w.start+' al '+w.end),h('strong',null,wbMoney(w.expense)),h('small',null,w.closed?'Cerrada':w.key<=today&&today<=w.endKey?'En curso':w.endKey<today?'Por revisar':'Prevista')))),h('p',{className:'wb-note'},'Cada semana nueva recupera la plantilla. Las semanas anteriores conservan sus cambios. La última semana se ajusta a los días del mes; fútbol el viernes y visita a Luchi el sábado como referencia.')),
         h('div',{className:'wb-card'},
-            h('div',{className:'wb-heading'},h('div',null,h('h2',null,'Detalle · '+week.start+' al '+week.end),h('p',{className:'wb-note'},week.closed?'Semana cerrada: se contabiliza el gasto real.':'Se contabiliza el mayor entre presupuesto y gasto real, hasta cerrar la semana.')),h('button',{type:'button',className:'finance-tool',disabled:busy||week.closed,onClick:()=>{setDraft({key:week.key,rows:wbBaseRows(records,week).map(r=>({...r,actual:rows.find(a=>a.id===r.id)?.actual??null}))});setStatus('Plantilla restaurada; guardá para aplicar.');}},'Restaurar plantilla')),
+            h('div',{className:'wb-heading'},h('div',null,h('h2',null,'Detalle · '+week.start+' al '+week.end),h('p',{className:'wb-note'},week.closed?'Semana cerrada: se contabiliza el gasto real.':'Se contabiliza el mayor entre presupuesto y gasto real, hasta cerrar la semana.')),h('button',{type:'button',className:'finance-tool',disabled:busy||week.closed,onClick:restore},'Restaurar plantilla')),
             h('div',{className:'wb-summary'},[['Previsto',planned],['Gastado',actual],['Disponible',planned-actual]].map(([label,n])=>h('div',{key:label},h('small',null,label),h('strong',{style:{color:n<0?'#b52e46':undefined}},wbMoney(n))))),
-            h('div',{className:'wb-table'},h('div',{className:'wb-row wb-header'},...['Concepto','Cantidad','Precio unit.','Previsto','Gasto real'].map(v=>h('span',{key:v},v))),
-                rows.map(r=>h('div',{className:'wb-row',key:r.id},h('b',null,r.label),h('label',null,h('small',null,'Cantidad'),h('input',{type:'number',min:0,step:'any',value:r.qty,disabled:busy||week.closed,onChange:e=>change(r.id,'qty',e.target.value),'aria-label':r.label+' cantidad'})),h('label',null,h('small',null,'Precio unitario'),h('input',{type:'number',min:0,step:'any',value:r.price,disabled:busy||week.closed,onChange:e=>change(r.id,'price',e.target.value),'aria-label':r.label+' precio'})),h('span',{className:'wb-planned'},wbMoney(Math.round(wbNum(r.qty)*wbNum(r.price)))),h('label',null,h('small',null,'Gasto real'),h('input',{type:'number',min:0,step:'any',placeholder:'Sin registrar',value:r.actual??'',disabled:busy||week.closed,onChange:e=>change(r.id,'actual',e.target.value),'aria-label':r.label+' gasto real'}))))),
-            h('p',{className:'wb-note'},'Ingresá el gasto real acumulado por categoría. No cargues estos mismos consumos otra vez como movimientos: si ya figuran en una tarjeta o gasto fijo, excluilos del presupuesto semanal para evitar duplicarlos.'),
+            h('div',{className:'wb-progress'},h('div',{className:'wb-heading'},h('b',null,checkedCount+' de '+rows.length+' conceptos comprados'),h('span',null,'Pendiente de comprar: '+wbMoney(pending))),h('div',{className:'wb-track'},h('div',{style:{width:(rows.length?checkedCount/rows.length*100:0)+'%'}}))),
+            h('div',{className:'wb-table'},h('div',{className:'wb-row wb-header'},...['Comprado / concepto','Cantidad','Precio unit.','Previsto','Gasto real',''].map((v,i)=>h('span',{key:i},v))),
+                rows.map(r=>h('div',{className:'wb-row'+(r.checked?' wb-bought':''),key:r.id},
+                    h('label',{className:'wb-check-label'},h('input',{type:'checkbox',checked:!!r.checked,disabled:!ready||busy||week.closed,onChange:()=>toggleBought(r),'aria-label':'Marcar '+r.label+' como comprado'}),h('b',null,r.label)),
+                    h('label',null,h('small',null,'Cantidad'),h('input',{type:'number',min:0,step:'any',value:r.qty,disabled:busy||week.closed,onChange:e=>change(r.id,'qty',e.target.value),'aria-label':r.label+' cantidad'})),
+                    h('label',null,h('small',null,'Precio unitario'),h('input',{type:'number',min:0,step:'any',value:r.price,disabled:busy||week.closed,onChange:e=>change(r.id,'price',e.target.value),'aria-label':r.label+' precio'})),
+                    h('span',{className:'wb-planned'},wbMoney(Math.round(wbNum(r.qty)*wbNum(r.price)))),
+                    h('label',null,h('small',null,'Gasto real'),h('input',{type:'number',min:0,step:'any',placeholder:'Sin registrar',value:r.actual??'',disabled:busy||week.closed,onChange:e=>change(r.id,'actual',e.target.value),'aria-label':r.label+' gasto real'})),
+                    h('button',{className:'wb-delete',type:'button',disabled:!ready||busy||week.closed,onClick:()=>removeConcept(r),title:'Eliminar '+r.label,'aria-label':'Eliminar '+r.label},h(Icons.Trash2,{size:16}))))),
+            !week.closed&&h('form',{className:'wb-add-form',onSubmit:addConcept},h('h3',null,'Agregar concepto'),h('div',{className:'wb-add-fields'},
+                h('label',null,h('span',null,'Concepto'),h('input',{type:'text',required:true,maxLength:120,placeholder:'Ej.: helado, bebidas, limpieza',value:newLabel,disabled:busy,onChange:e=>setNewLabel(e.target.value)})),
+                h('label',null,h('span',null,'Cantidad'),h('input',{type:'number',min:0,step:'any',required:true,value:newQty,disabled:busy,onChange:e=>setNewQty(e.target.value)})),
+                h('label',null,h('span',null,'Precio unitario ($)'),h('input',{type:'number',min:0,step:'any',required:true,placeholder:'0',value:newPrice,disabled:busy,onChange:e=>setNewPrice(e.target.value)})),
+                h('button',{className:'finance-primary',type:'submit',disabled:!ready||busy||!newLabel.trim()},h(Icons.Plus,{size:17}),'Agregar')),
+                h('p',{className:'wb-note'},'El concepto se agrega a esta semana. Para repetirlo en las siguientes, guardá como plantilla futura.')),
+            h('p',{className:'wb-note'},'Tildá una compra para registrar su importe previsto (o el gasto real que ingresaste). Podés corregir el gasto real o cargar una compra parcial sin tildar; guardá los cambios manuales. Destildar quita el gasto. No dupliques estos consumos como movimientos de tarjeta o gastos fijos.'),
             h('div',{className:'wb-actions'},week.closed?h('button',{className:'finance-primary',disabled:!ready||busy,onClick:()=>save('reopen')},'Reabrir semana'):h(React.Fragment,null,h('button',{className:'finance-primary',disabled:!ready||busy,onClick:()=>save('week')},busy?'Guardando…':'Guardar semana'),h('button',{className:'finance-tool',disabled:!ready||busy||week.days!==7||week.endKey<today,onClick:()=>save('template')},'Guardar como plantilla futura'),h('button',{className:'finance-tool',disabled:!ready||busy||week.key>today,onClick:()=>save('close')},'Cerrar semana'))),
             h('p',{role:'status',className:'wb-note'},error||(!ready?'Conectando con Firebase…':status|| (dirty?'Cambios pendientes de guardar.':'Los cambios guardados se sincronizan con tu cuenta.')))
         )
@@ -1327,7 +1379,7 @@ const App = () => {
         const ws = XLSX.utils.json_to_sheet(data);
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "Finanzas");
-        const weeklyExport=wbMonth(weeklyRecords,currentDate.getFullYear(),currentDate.getMonth()).flatMap(w=>w.rows.map(r=>({Semana:w.key,Concepto:r.label,Cantidad:r.qty,Precio:r.price,Previsto:Math.round(wbNum(r.qty)*wbNum(r.price)),Real:r.actual??'',Cerrada:w.closed?'Sí':'No'})));
+        const weeklyExport=wbMonth(weeklyRecords,currentDate.getFullYear(),currentDate.getMonth()).flatMap(w=>w.rows.map(r=>({Semana:w.key,Concepto:r.label,Cantidad:r.qty,Precio:r.price,Previsto:Math.round(wbNum(r.qty)*wbNum(r.price)),Real:r.actual??'',Comprado:r.checked?'Sí':'No',Cerrada:w.closed?'Sí':'No'})));
         if(weeklyExport.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(weeklyExport),'Presupuesto semanal');
         XLSX.writeFile(wb, "Finanzas_Familia.xlsx");
     };
