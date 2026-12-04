@@ -355,7 +355,30 @@
         .finance-mobile-nav .finance-mobile-add{width:40px;height:42px}
       }
 
-    </style>
+    
+      /* Saldos por grupo y estados de pago: alto contraste en escritorio y móvil. */
+      .finance-group-totals{display:flex;flex-direction:column;align-items:flex-end;min-width:0;text-align:right;gap:2px}
+      .finance-group-total-note,.finance-group-original{font-size:10px;line-height:1.25;color:#526779;font-weight:600;overflow-wrap:anywhere}
+      .finance-group-original{font-variant-numeric:tabular-nums}
+      .finance-group.partially-paid .finance-group-total-note{color:#087956}
+      .finance-group.partially-paid .finance-group-head{background:#edf7f3}
+      .finance-group.paid{border-color:#176b5c}
+      .finance-group.paid .finance-group-head,.finance-group.paid .finance-group-head:hover,.finance-group.paid .finance-group-head:has(.finance-group-toggle[aria-expanded="true"]){background:#154c45!important;box-shadow:none}
+      .finance-group.paid .finance-group-info h3{color:#fff;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#b9f3dd}
+      .finance-group.paid .finance-group-info p,.finance-group.paid .finance-group-total-note,.finance-group.paid .finance-group-original,.finance-group.paid .finance-group-chevron{color:#c3e7dc}
+      .finance-group.paid .finance-group-amount,.finance-group.paid .finance-group-head:hover .finance-group-amount{color:#fff;text-decoration:none}
+      .finance-group.paid .finance-group-action{color:#d4f7e9}
+      .finance-group.paid .finance-group-action.paid,.finance-group.paid .finance-group-action:hover{color:#154c45;background:#d4f7e9}
+      .finance-group.paid .finance-group-toggle:active{background:transparent}
+      .finance-transaction.paid,.finance-transaction.paid:hover{background:#d5ebe4!important;border-left:5px solid #087956;box-shadow:none}
+      .finance-transaction.paid h4,.finance-transaction.paid .finance-tx-value,.finance-transaction.paid:hover .finance-tx-value{color:#244d43;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#087956}
+      .finance-transaction.paid .finance-tx-category{color:#40675c}
+      .finance-group.paid .finance-group-icon,.finance-transaction.paid .finance-tx-icon{filter:invert(1);opacity:1;outline:1px solid #a4c8bc;outline-offset:-1px}
+      .finance-paid-mark{width:24px;height:24px;flex:none;border-radius:50%;background:#087956;color:white;display:grid;place-items:center}
+      .wb-row.wb-bought{background:#d5ebe4;border-left:4px solid #087956}
+      .wb-bought .wb-check-label b,.wb-bought .wb-planned{color:#244d43;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#087956}
+      @media(max-width:650px){.finance-group-total-note,.finance-group-original{font-size:9px}.finance-paid-mark{width:20px;height:20px}.finance-paid-mark svg{width:14px;height:14px}}
+</style>
 
 
 </head>
@@ -762,23 +785,25 @@ const GroupedList = ({ transactions, monthIndex, year, onSelect, onEdit, groupMe
         .map(([groupName, data]) => {
         const isExpanded = !!expandedGroups[groupName];
         const monthKey = `${year}-${monthIndex}`;
-        const allPaid = data.items.length > 0 && data.items.every(tx => tx.paidMonths && tx.paidMonths.includes(monthKey));
+        const paidCount = data.items.filter(tx => tx.isPaidForMonth).length;
+        const allPaid = data.items.length > 0 && paidCount === data.items.length;
+        const pendingAmount = data.items.reduce((sum,tx)=>sum+(tx.isPaidForMonth?0:tx.currentAmt),0);
 
-        return (React.createElement("div", { key: groupName, className: "finance-group" + (allPaid ? " paid" : ""), style: {"--group-color":allPaid ? "#087956" : data.color} },
+        return (React.createElement("div", { key: groupName, className: "finance-group" + (allPaid ? " paid" : paidCount ? " partially-paid" : ""), style: {"--group-color":data.color} },
 
             React.createElement("div",{className:"finance-group-head"},
                 React.createElement("button",{type:"button",className:"finance-group-toggle",onClick:()=>toggleGroup(groupName),"aria-expanded":isExpanded,"aria-label":(isExpanded?"Cerrar ":"Abrir ")+groupName},
                     React.createElement("div",{className:"finance-group-left"},
-                        React.createElement("div",{className:"finance-group-icon"},renderIconOrImage(data.meta,allPaid,'credit-card')),
-                        React.createElement("div",{className:"finance-group-info"},React.createElement("h3",null,groupName),React.createElement("p",null,data.items.length,data.items.length===1?" movimiento":" movimientos",allPaid?" · Pagado":""))),
+                        React.createElement("div",{className:"finance-group-icon"},renderIconOrImage(data.meta,false,'credit-card')),
+                        React.createElement("div",{className:"finance-group-info"},React.createElement("h3",null,groupName),React.createElement("p",null,paidCount?paidCount+" de "+data.items.length+" · "+(allPaid?"Completado":"Tachados"):data.items.length+(data.items.length===1?" movimiento":" movimientos")))),
                     React.createElement("div",{className:"finance-group-right"},
-                        React.createElement("span",{className:"finance-group-amount"},"$",data.total.toLocaleString('es-AR')),
+                        React.createElement("div",{className:"finance-group-totals","aria-live":"polite"},React.createElement("span",{className:"finance-group-amount"},"$",pendingAmount.toLocaleString('es-AR')),React.createElement("small",{className:"finance-group-total-note"},allPaid?"Sin pendientes":paidCount?"Pendiente":"Total"),paidCount>0&&React.createElement("small",{className:"finance-group-original"},"Total $",data.total.toLocaleString('es-AR'))),
                         React.createElement(Icons.ChevronDown,{size:18,className:"finance-group-chevron"+(isExpanded?" rotate-180":"")}))),
                 React.createElement("div",{className:"finance-group-controls"},
                     React.createElement("button",{type:"button",onClick:()=>onEditGroup(groupName,data.color),className:"finance-group-action",title:"Editar grupo","aria-label":"Editar grupo"},React.createElement(Icons.Edit3,{size:15})),
                     checklistMode && React.createElement("button",{type:"button",onClick:()=>onToggleGroupPaid(data.items,monthIndex,year),className:"finance-group-action"+(allPaid?" paid":""),title:allPaid?"Destachar todos":"Tachar todos","aria-label":allPaid?"Destachar todos":"Tachar todos"},React.createElement(Icons.CheckSquare,{size:19})))),
             isExpanded && (React.createElement("div", { className: "finance-group-rows" }, data.items.map(tx => (React.createElement("div", { key: tx.id, onClick: () => checklistMode ? onTogglePaid(tx, monthIndex, year) : onSelect(tx), className: 'finance-transaction' + (tx.isPaidForMonth ? ' paid' : ''), style: {'--tx-color': tx.isPaidForMonth ? '#10b981' : (tx.color || (tx.type === 'income' ? '#059669' : '#b52e46')), '--hover-color': tx.color || (tx.type === 'income' ? '#059669' : '#b52e46')}, tabIndex:0, onKeyDown:e=>{if(e.target===e.currentTarget && (e.key==='Enter'||e.key===' ')){e.preventDefault();checklistMode?onTogglePaid(tx,monthIndex,year):onSelect(tx);}} },
-                React.createElement("div", { className: 'finance-tx-icon' + (tx.isPaidForMonth ? ' opacity-50' : ''), style: { backgroundColor: tx.color || '#3b82f6' } },
+                React.createElement("div", { className: 'finance-tx-icon', style: { backgroundColor: tx.color || '#3b82f6' } },
                     React.createElement("div", { className: "flex items-center justify-center w-full h-full" }, renderIconOrImage(tx))),
                 React.createElement("div", { className: "finance-tx-body" },
                     React.createElement("div", { className: "finance-tx-line" },
@@ -797,8 +822,8 @@ const GroupedList = ({ transactions, monthIndex, year, onSelect, onEdit, groupMe
                                 tx.quotaInfo.current,
                                 "/",
                                 tx.quotaInfo.total))))),
-                checklistMode && tx.isPaidForMonth && React.createElement("div", { className: "text-emerald-300" },
-                    React.createElement(Icons.Check, { size: 20 })))))))));
+                tx.isPaidForMonth && React.createElement("div", { className: "finance-paid-mark", title:"Tachado", "aria-label":"Tachado" },
+                    React.createElement(Icons.Check, { size: 18 })))))))));
     })));
 };
 // --- APP LOGIC ---
