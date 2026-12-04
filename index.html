@@ -1057,6 +1057,8 @@ const App = () => {
     });
     const [selectedExternalPerson, setSelectedExternalPerson] = useState('__ALL__');
     const [showExternalOffsets, setShowExternalOffsets] = useState(false);
+    const [externalOffsetSearch, setExternalOffsetSearch] = useState('');
+    const [externalOffsetFilter, setExternalOffsetFilter] = useState('all');
     const [dbReady, setDbReady] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     // Filters
@@ -1206,6 +1208,12 @@ const App = () => {
     };
     const externalTransactions = useMemo(() => transactions.filter(isExternalTransaction), [transactions]);
     const externalPersonTransactions = useMemo(() => selectedExternalPerson === '__ALL__' ? externalTransactions : externalTransactions.filter(t => (t.externalPerson || 'Sin asignar') === selectedExternalPerson), [externalTransactions, selectedExternalPerson]);
+    const resolveExternalOffset = (t, monthKey) => {
+        const map = t.externalOffsetPeople || {};
+        if (Object.prototype.hasOwnProperty.call(map, monthKey)) return map[monthKey] || '';
+        if (Array.isArray(t.externalOffsetMonths) && t.externalOffsetMonths.includes(monthKey)) return 'Sin asignar';
+        return t.externalOffsetAllPerson || '';
+    };
     const externalMonthTotals = useMemo(() => {
         const m = currentDate.getMonth();
         const y = currentDate.getFullYear();
@@ -1226,16 +1234,24 @@ const App = () => {
         const offsetItems = transactions
             .filter(t => !isExternalTransaction(t) && t.type === 'expense' && getPaymentForMonth(t, m, y) > 0)
             .map(t => {
-                const assignedPerson = t.externalOffsetPeople && t.externalOffsetPeople[monthKey];
-                const legacySelected = Array.isArray(t.externalOffsetMonths) && t.externalOffsetMonths.includes(monthKey);
-                const normalizedAssignedPerson = assignedPerson || (legacySelected ? 'Sin asignar' : '');
+                const normalizedAssignedPerson = resolveExternalOffset(t, monthKey);
                 const isExternalOffset = selectedExternalPerson === '__ALL__' ? !!normalizedAssignedPerson : normalizedAssignedPerson === selectedExternalPerson;
                 return { ...t, currentAmt: getPaymentForMonth(t, m, y), isExternalOffset, assignedExternalPerson: normalizedAssignedPerson };
             });
         const offsetTotal = offsetItems.filter(t => t.isExternalOffset).reduce((acc, t) => acc + t.currentAmt, 0);
-        const difference = expense - income - offsetTotal;
-        return { expense, income, net: income - expense, count, offsetItems, offsetTotal, difference };
+        const difference = expense - offsetTotal;
+        const pendingDifference = difference - income;
+        return { expense, income, net: income - expense, count, offsetItems, offsetTotal, difference, pendingDifference };
     }, [externalPersonTransactions, transactions, currentDate, selectedExternalPerson]);
+    const normalizeOffsetSearch = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const visibleExternalOffsets = useMemo(() => {
+        const query = normalizeOffsetSearch(externalOffsetSearch).trim();
+        return externalMonthTotals.offsetItems.filter(t => {
+            if (externalOffsetFilter === 'assigned' && !t.isExternalOffset) return false;
+            if (externalOffsetFilter === 'unassigned' && t.assignedExternalPerson) return false;
+            return !query || query.split(/\s+/).every(word => normalizeOffsetSearch([t.description, t.groupName, t.category, t.assignedExternalPerson, t.currentAmt].join(' ')).includes(word));
+        }).sort((a,b) => Number(b.isExternalOffset) - Number(a.isExternalOffset) || String(a.description || '').localeCompare(String(b.description || ''), 'es'));
+    }, [externalMonthTotals, externalOffsetSearch, externalOffsetFilter]);
     const externalAllTimeTotals = useMemo(() => {
         let expense = 0;
         let income = 0;
@@ -1245,19 +1261,30 @@ const App = () => {
         });
         let offsets = 0;
         transactions.forEach(t => {
-            const peopleMap = t.externalOffsetPeople || {};
-            Object.entries(peopleMap).forEach(([monthKey, person]) => {
-                if (selectedExternalPerson !== '__ALL__' && person !== selectedExternalPerson) return;
+            if (isExternalTransaction(t) || t.type !== 'expense') return;
+            const months = new Set([...Object.keys(t.externalOffsetPeople || {}), ...(Array.isArray(t.externalOffsetMonths) ? t.externalOffsetMonths : [])]);
+            if (t.externalOffsetAllPerson) {
+                let start = parseDate(t.date);
+                if (t.subtype === 'credit' && start.getDate() >= 15) start = new Date(start.getFullYear(), start.getMonth() + 1, 1);
+                const first = start.getFullYear() * 12 + start.getMonth();
+                const selected = currentDate.getFullYear() * 12 + currentDate.getMonth();
+                const last = Number(t.installments) > 1 ? first + Number(t.installments) - 1 : t.subtype === 'fixed' ? Math.max(first, selected) : first;
+                for (let i = first; i <= last; i++) months.add(`${Math.floor(i / 12)}-${i % 12}`);
+            }
+            months.forEach(monthKey => {
+                const person = resolveExternalOffset(t, monthKey);
+                if (!person || (selectedExternalPerson !== '__ALL__' && person !== selectedExternalPerson)) return;
                 const [year, month] = monthKey.split('-').map(Number);
+                if (!Number.isInteger(year) || !Number.isInteger(month) || month < 0 || month > 11) return;
                 offsets += getPaymentForMonth(t, month, year);
             });
         });
         return { expense, income, offsets, difference: expense - income - offsets };
-    }, [externalPersonTransactions, transactions, selectedExternalPerson]);
+    }, [externalPersonTransactions, transactions, selectedExternalPerson, currentDate]);
     const shareExternalReceipt = async (scope) => {
         const isAll = scope === 'all';
         const personLabel = selectedExternalPerson === '__ALL__' ? 'Todas las personas' : selectedExternalPerson;
-        const monthBalance = externalMonthTotals.difference;
+        const monthBalance = externalMonthTotals.pendingDifference;
         const totalBalance = externalAllTimeTotals.difference;
         const period = currentDate.toLocaleString('es-AR', { month: 'long', year: 'numeric' });
         const canvas = document.createElement('canvas');
@@ -1461,20 +1488,29 @@ const App = () => {
             alert("Error al actualizar pago.");
         }
     };
-    const assignExternalOffset = async (tx, person) => {
+    const assignExternalOffset = async (tx, person, scope = 'month') => {
         if (!dbReady)
             return;
         try {
             const monthKey = `${currentDate.getFullYear()}-${currentDate.getMonth()}`;
             const currentMap = { ...(tx.externalOffsetPeople || {}) };
-            if (person)
-                currentMap[monthKey] = person;
-            else
-                delete currentMap[monthKey];
             const currentMonths = Array.isArray(tx.externalOffsetMonths) ? tx.externalOffsetMonths : [];
-            const updatedMonths = person ? (currentMonths.includes(monthKey) ? currentMonths : [...currentMonths, monthKey]) : currentMonths.filter(m => m !== monthKey);
             const { doc, updateDoc } = window.fb;
-            await updateDoc(doc(window.firebaseDB, TRANSACTIONS_COL, tx.id), { externalOffsetPeople: currentMap, externalOffsetMonths: updatedMonths });
+            const target = doc(window.firebaseDB, TRANSACTIONS_COL, tx.id);
+            if (scope === 'all') {
+                if (!person || !confirm('¿Aplicar esta persona a todos los meses en los que exista este gasto? Se reemplazarán las asignaciones mensuales de este movimiento.')) return;
+                await updateDoc(target, { externalOffsetAllPerson: person, externalOffsetPeople: {}, externalOffsetMonths: [] });
+            } else {
+                let recurring = tx.externalOffsetAllPerson || '';
+                if (scope === 'stop') {
+                    if (!confirm('¿Quitar la asignación automática y conservar la asignación de este mes?')) return;
+                    recurring = '';
+                }
+                if (person || recurring) currentMap[monthKey] = person || '';
+                else delete currentMap[monthKey];
+                const updatedMonths = person ? [...new Set([...currentMonths, monthKey])] : currentMonths.filter(m => m !== monthKey);
+                await updateDoc(target, { externalOffsetAllPerson: recurring, externalOffsetPeople: currentMap, externalOffsetMonths: updatedMonths });
+            }
         }
         catch (e) {
             console.error(e);
@@ -1856,7 +1892,10 @@ const App = () => {
                         React.createElement("h2", { className: "text-3xl font-bold text-white" }, "-$", externalMonthTotals.offsetTotal.toLocaleString('es-AR'))),
                     React.createElement(NeoCard, { className: externalMonthTotals.difference >= 0 ? "bg-[#047857] border-none shadow-none" : "bg-[#be123c] border-none shadow-none" },
                         React.createElement("p", { className: "text-white/80 text-xs font-bold uppercase tracking-widest mb-1" }, externalMonthTotals.difference >= 0 ? "Saldo a cobrar" : "Saldo a pagar"),
-                        React.createElement("h2", { className: "text-3xl font-bold text-white" }, "$", Math.abs(externalMonthTotals.difference).toLocaleString('es-AR')))),
+                        React.createElement("h2", { className: "text-3xl font-bold text-white" }, "$", Math.abs(externalMonthTotals.difference).toLocaleString('es-AR')),
+                        externalMonthTotals.income > 0 && React.createElement("div", { className: "mt-2 pt-2 border-t border-current/20 text-xs text-white/80" },
+                            React.createElement("p", null, "Cobros registrados: $", externalMonthTotals.income.toLocaleString('es-AR')),
+                            React.createElement("p", { className: "font-bold" }, externalMonthTotals.pendingDifference >= 0 ? "Pendiente a cobrar: $" : "Pendiente a pagar: $", Math.abs(externalMonthTotals.pendingDifference).toLocaleString('es-AR'))))),
                 React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3" },
                     React.createElement("button", { onClick: () => shareExternalReceipt('month'), className: "neo-page-button p-4 text-sky-200 font-bold flex gap-2 items-center justify-center" }, React.createElement(Icons.Share, { size: 18 }), " Comprobante del mes actual"),
                     React.createElement("button", { onClick: () => shareExternalReceipt('all'), className: "neo-page-button p-4 text-emerald-300 font-bold flex gap-2 items-center justify-center" }, React.createElement(Icons.Receipt, { size: 18 }), " Comprobante de deuda total")),
@@ -1867,17 +1906,27 @@ const App = () => {
                             React.createElement("p", { className: "text-sm text-slate-400" }, "Seleccionado: $", externalMonthTotals.offsetTotal.toLocaleString('es-AR'))),
                         React.createElement(Icons.ChevronDown, { size: 20, className: `transition-transform ${showExternalOffsets ? 'rotate-180' : ''}` })),
                     showExternalOffsets && React.createElement("div", { className: "p-4 pt-0 border-t border-white/10" },
-                        externalMonthTotals.offsetItems.length === 0 ? React.createElement("div", { className: "py-6 text-center text-slate-400" }, "No hay gastos disponibles en este mes.") :
-                            React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3 mt-4" }, externalMonthTotals.offsetItems.map(tx => React.createElement("div", { key: tx.id, className: `neo-page-panel p-4 border transition-all ${tx.assignedExternalPerson ? 'border-violet-400 bg-violet-500/10' : 'border-white/10'}` },
-                                React.createElement("div", { className: "flex items-start justify-between gap-3 mb-3" },
-                                    React.createElement("div", { className: "flex-1 min-w-0" },
-                                        React.createElement("p", { className: "font-bold text-white truncate" }, tx.description),
-                                        React.createElement("p", { className: "text-xs text-slate-400 truncate" }, `${tx.groupName || 'Varios'} · ${tx.category || 'Sin categoría'}`)),
-                                    React.createElement("p", { className: "font-extrabold text-violet-300 whitespace-nowrap" }, "$", tx.currentAmt.toLocaleString('es-AR'))),
-                                React.createElement("label", { className: "text-xs font-bold text-violet-200 block mb-2" }, "¿A quién le debés?"),
-                                React.createElement("select", { value: tx.assignedExternalPerson || '', onChange: e => assignExternalOffset(tx, e.target.value), className: "w-full neo-page-inset px-3 py-3 text-white outline-none font-bold" },
-                                    React.createElement("option", { value: "", className: "text-black" }, "Sin asignar"),
-                                    externalPeople.map(person => React.createElement("option", { key: person, value: person, className: "text-black" }, person)))))))),
+                        React.createElement("div", { className: "flex flex-col sm:flex-row gap-2 mt-4 mb-3" },
+                            React.createElement("input", { type: "search", value: externalOffsetSearch, onChange: e => setExternalOffsetSearch(e.target.value), placeholder: "Buscar gasto, categoría o persona...", "aria-label": "Buscar gastos", className: "flex-1 min-w-0 neo-page-inset px-3 py-2 text-white outline-none" }),
+                            React.createElement("select", { value: externalOffsetFilter, onChange: e => setExternalOffsetFilter(e.target.value), "aria-label": "Filtrar gastos", className: "neo-page-inset px-3 py-2 text-white outline-none" },
+                                React.createElement("option", { value: "all", className: "text-black" }, "Todos"),
+                                React.createElement("option", { value: "assigned", className: "text-black" }, "Asignados a esta cuenta"),
+                                React.createElement("option", { value: "unassigned", className: "text-black" }, "Sin asignar"))),
+                        React.createElement("p", { className: "text-xs text-slate-400 mb-2" }, visibleExternalOffsets.length, " de ", externalMonthTotals.offsetItems.length, " gastos · Elegí una persona y, si corresponde, aplicala a todos los meses."),
+                        visibleExternalOffsets.length === 0 ? React.createElement("div", { className: "py-6 text-center text-slate-400" }, "No hay gastos que coincidan.") :
+                            React.createElement("div", { className: "max-h-[420px] overflow-y-auto space-y-2 pr-1" }, visibleExternalOffsets.map(tx => React.createElement("div", { key: tx.id, className: `neo-page-panel p-3 border transition-all ${tx.assignedExternalPerson ? 'border-violet-400 bg-violet-500/10' : 'border-white/10'}` },
+                                React.createElement("div", { className: "flex flex-wrap items-center gap-x-3 gap-y-2" },
+                                    React.createElement("div", { className: "flex-1 min-w-[130px]" },
+                                        React.createElement("p", { className: "font-bold text-white break-words" }, tx.description),
+                                        React.createElement("p", { className: "text-xs text-slate-400" }, `${tx.groupName || 'Varios'} · ${tx.category || 'Sin categoría'}`),
+                                        tx.externalOffsetAllPerson && React.createElement("p", { className: "text-xs font-bold text-violet-300" }, "Todos los meses: ", tx.externalOffsetAllPerson)),
+                                    React.createElement("p", { className: "font-extrabold text-violet-300 whitespace-nowrap" }, "$", tx.currentAmt.toLocaleString('es-AR')),
+                                    React.createElement("select", { value: tx.assignedExternalPerson || '', "aria-label": "Asignar " + tx.description, onChange: e => assignExternalOffset(tx, e.target.value), className: "neo-page-inset px-2 py-2 text-white outline-none font-bold max-w-full" },
+                                        React.createElement("option", { value: "", className: "text-black" }, "Sin asignar"),
+                                        tx.assignedExternalPerson && !externalPeople.includes(tx.assignedExternalPerson) && React.createElement("option", { value: tx.assignedExternalPerson, className: "text-black" }, tx.assignedExternalPerson),
+                                        externalPeople.map(person => React.createElement("option", { key: person, value: person, className: "text-black" }, person))),
+                                    tx.assignedExternalPerson && (!tx.externalOffsetAllPerson || tx.externalOffsetAllPerson !== tx.assignedExternalPerson) && React.createElement("button", { type: "button", onClick: () => assignExternalOffset(tx, tx.assignedExternalPerson, 'all'), className: "neo-page-button px-2 py-2 text-xs font-bold text-violet-300" }, "Aplicar a todos los meses"),
+                                    tx.externalOffsetAllPerson && React.createElement("button", { type: "button", onClick: () => assignExternalOffset(tx, tx.assignedExternalPerson, 'stop'), className: "neo-page-button px-2 py-2 text-xs font-bold text-slate-400" }, "Quitar repetición"))))))),
                 React.createElement("div", { className: "pt-2" },
                     React.createElement("h3", { className: "text-lg font-extrabold text-white mb-3" }, selectedExternalPerson === '__ALL__' ? "Todos los movimientos ajenos" : `Movimientos de ${selectedExternalPerson}`),
                     externalMonthTotals.count === 0 ? React.createElement("div", { className: "text-center py-12 text-slate-400" }, "No hay movimientos de Ajeno para esta persona en este mes.") :
