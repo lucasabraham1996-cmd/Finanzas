@@ -375,6 +375,15 @@
       .finance-transaction.paid,.finance-transaction.paid:hover{background:#d5ebe4!important;border-left:5px solid #087956;box-shadow:none}
       .finance-transaction.paid h4,.finance-transaction.paid .finance-tx-value,.finance-transaction.paid:hover .finance-tx-value{color:#244d43;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#087956}
       .finance-transaction.paid .finance-tx-category{color:#40675c}
+      .finance-icon-suggestions{display:flex;flex-direction:column;gap:9px}
+      .finance-icon-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+      .finance-icon-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;padding:7px 4px;border:1px solid #ffffff30;border-radius:10px;background:#ffffff0a;color:#e7f3ff;cursor:pointer;text-align:center}
+      .finance-icon-option i{font-size:24px;line-height:1}
+      .finance-icon-option span{font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+      .finance-icon-option:hover,.finance-icon-none:hover{background:#ffffff20}
+      .finance-icon-option[aria-pressed=true],.finance-icon-none[aria-pressed=true]{background:#1d4ed8;color:white;border-color:#93c5fd;box-shadow:inset 0 0 0 1px #93c5fd}
+      .finance-icon-none{font-size:11px;padding:5px 9px;color:#dbeafe;border-radius:7px;border:1px solid #ffffff30}
+      .finance-icon-option:focus-visible,.finance-icon-none:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}
       .finance-group.paid .finance-group-icon,.finance-transaction.paid .finance-tx-icon{filter:invert(1);opacity:1;outline:1px solid #a4c8bc;outline-offset:-1px}
       .finance-paid-mark{width:24px;height:24px;flex:none;border-radius:50%;background:#087956;color:white;display:grid;place-items:center}
       .wb-row.wb-bought{background:#d5ebe4;border-left:4px solid #087956}
@@ -604,6 +613,39 @@ const Icons = {
 const legacyIconMap = {
     'shopping': 'shopping-bag', 'cart': 'shopping-cart', 'food': 'coffee', 'transport': 'car', 'bus': 'bus', 'home': 'house', 'utilities': 'lightning', 'water': 'drop', 'tech': 'device-mobile', 'laptop': 'laptop', 'gift': 'gift', 'health': 'heart', 'education': 'book', 'entertainment': 'film-strip', 'music': 'music-notes', 'travel': 'airplane', 'gym': 'barbell', 'pets': 'paw-print', 'tools': 'wrench', 'credit-card': 'credit-card', 'cash': 'money', 'bank': 'bank', 'other': 'chart-pie'
 };
+// Local, optional icon recommendations (Spanish/Argentina).
+const ICON_SUGGESTION_RULES = [["shopping-cart","Supermercado",["supermercado","supermercados","mayorista","verduleria","almacen","despensa","super","carrefour","disco","jumbo","vea","changomas","libertad","coto","mercaderia","alimentos","mercadito","alimentacion","comestibles"]],["fork-knife","Comidas",["comida","comidas","almuerzo","cena","restaurante","rotiseria","delivery","pedidosya","rappi","empanada","empanadas","gastronomia","menu","alimentacion","restaurantes"]],["pizza","Pizza / delivery",["pizza","pizzeria","pizzas"]],["hamburger","Hamburguesas",["hamburguesa","hamburguesas","mcdonalds","burger"]],["coffee","Cafetería",["cafe","cafeteria","desayuno","merienda","mate","cafeterias"]],["car","Auto",["auto","coche","autos","vehiculo","automovil","estacionamiento","cochera","patente","seguro automotor","automotor","movilidad"]],["gas-pump","Combustible",["nafta","combustible","gasoil","gnc","ypf","shell","axion","estacion de servicio","combustibles"]],["bus","Transporte",["colectivo","colectivos","bondi","bus","transporte","sube","tamse","transporte publico"]],["taxi","Viajes en auto",["taxi","remis","uber","cabify","didi"]],["bicycle","Bicicleta",["bici","bicicleta","ciclismo"]],["house","Hogar",["alquiler","vivienda","hogar","casa","departamento","expensas","hipoteca","inmobiliaria","hogares","alquileres"]],["lightning","Electricidad",["luz","electricidad","epec","energia electrica"]],["drop","Agua",["agua","aguas cordobesas"]],["fire","Gas",["gas","ecogas","garrafa","calefaccion"]],["wifi-high","Internet",["internet","wifi","fibra","modem","banda ancha","personal flow","telecentro"]],["device-mobile","Telefonía",["celular","telefono","telefonia","movil","linea celular","movistar","tuenti","claro","smartphone"]],["television","TV / streaming",["netflix","disney","hbo","max","prime video","television","tv","cable","streaming","flow"]],["music-notes","Música",["spotify","musica","youtube music","recital","conciertos"]],["game-controller","Videojuegos",["juegos","videojuego","videojuegos","steam","playstation","xbox","nintendo","gaming","fc 27"]],["soccer-ball","Fútbol",["futbol","cancha","partido","talleres","belgrano","club futbol","cuota social","abono estadio","deportes","deportivo"]],["barbell","Gimnasio",["gym","gimnasio","entrenamiento","deporte","fitness","musculacion"]],["heart","Salud",["salud","medicina","medico","medica","obra social","prepaga","hospital","clinica","consulta","osde","medicos"]],["pill","Farmacia",["farmacia","remedios","medicamento","medicamentos","pastillas","farmacias"]],["first-aid","Atención médica",["urgencia","primeros auxilios","enfermeria"]],["tooth","Odontología",["dentista","odontologo","odontologia","dental"]],["graduation-cap","Educación",["colegio","escuela","universidad","facultad","educacion","cursado","instituto","cervantes","matricula","curso","cuota escolar","academico","estudios","capacitacion","educativa","educativo"]],["book","Libros",["libro","libros","libreria","apuntes","utiles","cuaderno","estudio"]],["t-shirt","Ropa",["ropa","remera","pantalon","vestimenta","indumentaria","campera","camiseta","vestuario","textil"]],["sneaker","Calzado",["zapatilla","zapatillas","calzado","zapatos","botines"]],["scissors","Peluquería",["peluqueria","barberia","corte de pelo","peluquero"]],["paw-print","Mascotas",["mascota","mascotas","perro","gato","veterinaria","veterinario","alimento balanceado"]],["camera","Fotografía",["fotografia","fotografo","fotos","camara","canon","lente","objetivo","lucas.jpg","fotografico","fotografica"]],["laptop","Computación",["computadora","notebook","pc","laptop","informatica","teclado","monitor","hardware","tecnologia","electronica"]],["device-tablet","Tablet",["tablet","tablets","ipad"]],["headphones","Audio",["auriculares","audio","sonido","headphones"]],["wrench","Reparaciones",["reparacion","reparaciones","mantenimiento","mecanico","taller","arreglo","herramientas","service"]],["paint-brush","Mejoras del hogar",["pintura","pintar","decoracion","remodelacion"]],["gift","Regalos",["regalo","regalos","cumple","cumpleaños","navidad","juguete","juguetes","obsequios","cumpleanos"]],["airplane","Viajes",["viaje","viajes","vuelos","avion","vacaciones","pasaje","turismo"]],["bed","Alojamiento",["hotel","alojamiento","hospedaje","hostal"]],["film-strip","Cine",["cine","pelicula","peliculas","cinematografia"]],["credit-card","Tarjetas",["tarjeta","tarjetas","tarjeta galicia","naranja","naranja x","visa","mastercard","american express","resumen tarjeta"]],["bank","Banco",["banco","bancaria","galicia","icbc","santander","macro","bancor","banco cordoba"]],["wallet","Ingresos / efectivo",["ingreso","ingresos","efectivo","sueldo","salario","haberes","cobro","remuneracion","aguinaldo","honorarios","salarios","trabajo"]],["money","Dinero",["dinero","pago","pagos","efectivo","transferencia","deposito","prestamo","deuda","ahorro"]],["receipt","Facturas / impuestos",["factura","facturas","impuesto","impuestos","afip","arca","municipalidad","rentas","servicios","tasa","servicio","tasas"]],["shield-check","Seguros",["seguro","seguros","aseguradora","poliza"]],["baby","Niños",["bebe","pañal","pañales","jardin","maternal","niño","niños"]],["shopping-bag","Compras",["compra","compras","tienda","comercio","mercado libre","mercadolibre","shopping"]],["broom","Limpieza",["limpieza","detergente","lavandina","escoba","articulos de limpieza"]],["calendar","Suscripciones",["suscripcion","suscripciones","mensualidad","abono","membresia"]]];
+const normalizeIconText = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const rankSuggestedIcons = function(item,rules) {
+    const fields = [[item.description,300],[item.category,200],[item.newName || item.groupName,100]];
+    const ranked = rules.map(([id,label,terms],index) => {
+        let score = 0;
+        fields.forEach(([value,weight]) => {
+            const input = ' '+normalizeIconText(value)+' ';
+            const hits = terms.filter(term=>input.includes(' '+normalizeIconText(term)+' '));
+            if (hits.length) score = Math.max(score,weight+Math.max(...hits.map(term=>normalizeIconText(term).length))+Math.min(10,hits.length*2));
+        });
+        return {id,label,score,index};
+    }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.index-b.index);
+    const defaults = item.type==='income' ? ['wallet','money','bank','receipt'] : ['shopping-bag','receipt','wallet','credit-card'];
+    const options = ranked.map(({id,label})=>({id,label}));
+    defaults.forEach(id=>{if(!options.some(x=>x.id===id)){const rule=rules.find(x=>x[0]===id);if(rule)options.push({id,label:rule[1]});}});
+    return options.slice(0,6);
+};
+const IconSuggestions = ({item,onSelect}) => {
+    const choices = rankSuggestedIcons(item, ICON_SUGGESTION_RULES);
+    const selected = item.image || item.imageUrl ? '' : (legacyIconMap[item.icon] || (item.icon || '').replace(/^ph-/, ''));
+    const h = React.createElement;
+    return h('div',{className:'finance-icon-suggestions'},
+        h('div',{className:'flex items-center justify-between gap-2 flex-wrap'},
+            h('span',{className:'text-xs font-bold uppercase tracking-wider text-blue-200'},'Iconos sugeridos'),
+            h('button',{type:'button',className:'finance-icon-none','aria-pressed':selected==='none',onClick:()=>onSelect('none')},'Sin ícono')),
+        h('div',{className:'finance-icon-grid',role:'group','aria-label':'Iconos sugeridos según el nombre y la categoría'},
+            choices.map(choice=>h('button',{key:choice.id,type:'button',className:'finance-icon-option','aria-pressed':selected===choice.id,onClick:()=>onSelect(choice.id),title:choice.label},
+                h('i',{className:'ph ph-'+choice.id,'aria-hidden':true}),h('span',null,choice.label))))
+    );
+};
+
 const imageZoom=item=>Math.min(180,Math.max(25,Number(item.imageScale)||100));
 const renderIconOrImage = (item, isPaid = false, defaultIcon = 'shopping-bag') => {
     const imgSource = item.imageUrl || item.image;
@@ -630,6 +672,7 @@ const renderIconOrImage = (item, isPaid = false, defaultIcon = 'shopping-bag') =
         }
         return React.createElement('span',{style:{width:'100%',height:'100%',overflow:'hidden',display:'flex',alignItems:'center',justifyContent:'center',borderRadius:'inherit',flexShrink:0}},React.createElement('img',{src:imgSource,alt:'',className:isPaid?'grayscale opacity-50':'',style:{width:'100%',height:'100%',objectFit:item.imageFit==='contain'?'contain':'cover',transform:'scale('+(zoom/100)+')',transformOrigin:'center',display:'block'}}));
     }
+    if (item.icon === 'none') return null;
     let iconName = item.icon || defaultIcon;
     if (legacyIconMap[iconName])
         iconName = legacyIconMap[iconName];
@@ -2112,6 +2155,7 @@ const App = () => {
                             React.createElement("label", { className: "text-xs text-blue-200 uppercase font-bold tracking-wider flex justify-between" },
                                 React.createElement("span", null, "Icono o Imagen"),
                                 React.createElement("a", { href: "https://phosphoricons.com/", target: "_blank", className: "text-blue-400 underline lowercase font-normal" }, "Galer\u00EDa Phosphor")),
+                            React.createElement(IconSuggestions, {item:formData,onSelect:icon=>setFormData(p=>({...p,icon,image:"",imageUrl:"",imageAsIcon:false}))}),
                             React.createElement("div", { className: "flex gap-4 items-start md:items-center flex-col md:flex-row" },
                                 React.createElement("label", { className: "w-16 h-16 shrink-0 neo-inset flex flex-col items-center justify-center cursor-pointer text-blue-300 hover:text-white rounded-xl overflow-hidden relative group" },
                                     (formData.image || formData.imageUrl) ?
@@ -2121,7 +2165,7 @@ const App = () => {
                                         React.createElement(Icons.Trash2, { size: 24, className: "text-white" }))),
                                     React.createElement("input", { type: "file", className: "hidden", onChange: handleFile, accept: "image/*" })),
                                 React.createElement("div", { className: "flex flex-col gap-2 flex-1 w-full" },
-                                    React.createElement("input", { type: "text", placeholder: "Nombre del icono (Ej: car)", value: formData.icon || '', onChange: e => setFormData({ ...formData, icon: e.target.value, image: '', imageUrl: '' }), className: "w-full neo-inset px-4 py-3 text-white text-sm outline-none placeholder:text-blue-300" }),
+                                    React.createElement("input", { type: "text", placeholder: "Nombre del icono (Ej: car)", value: formData.icon === 'none' ? '' : (formData.icon || ''), onChange: e => setFormData({ ...formData, icon: e.target.value, image: '', imageUrl: '' }), className: "w-full neo-inset px-4 py-3 text-white text-sm outline-none placeholder:text-blue-300" }),
                                     React.createElement("input", { type: "text", placeholder: "URL de imagen web...", value: formData.imageUrl || '', onChange: e => setFormData({ ...formData, imageUrl: e.target.value, icon: '', image: '',imageScale:formData.imageScale||100,imageFit:formData.imageFit||'contain' }), className: "w-full neo-inset px-4 py-3 text-white text-sm outline-none placeholder:text-blue-300" })),
                                 React.createElement("div", { className: "w-16 h-16 shrink-0 rounded-full flex items-center justify-center text-white text-3xl shadow-lg border-2 border-white/20 hidden md:flex", style: { backgroundColor: formData.color || '#1e3a8a' } }, renderIconOrImage(formData))),
                             (formData.image || formData.imageUrl) && React.createElement('div',{className:'finance-image-adjust'},
@@ -2159,6 +2203,7 @@ const App = () => {
                         React.createElement("input", { type: "color", value: groupEditData.color || '#ffffff', onChange: e => setGroupEditData({ ...groupEditData, color: e.target.value }), className: "absolute inset-[-20px] w-16 h-16 opacity-0 cursor-pointer" }),
                         React.createElement("div", { className: "w-3 h-3 bg-white rounded-full pointer-events-none shadow-sm" }))),
                 React.createElement("label", { className: "text-xs text-slate-400 uppercase font-bold mb-2 block" }, "Icono o Imagen"),
+                React.createElement("div",{className:"mb-4"},React.createElement(IconSuggestions,{item:groupEditData,onSelect:icon=>setGroupEditData(p=>({...p,icon,image:"",imageUrl:"",imageAsIcon:false}))})),
                 React.createElement("div", { className: "flex flex-col gap-4 mb-8" },
                     React.createElement("div", { className: "flex gap-4 items-center" },
                         React.createElement("label", { className: "w-14 h-14 shrink-0 neo-page-inset flex flex-col items-center justify-center cursor-pointer text-slate-400 hover:text-white rounded-xl overflow-hidden relative group" },
@@ -2169,7 +2214,7 @@ const App = () => {
                                 React.createElement(Icons.Trash2, { size: 16, className: "text-white" }))),
                             React.createElement("input", { type: "file", className: "hidden", onChange: handleGroupImageFile, accept: "image/*" })),
                         React.createElement("div", { className: "flex flex-col gap-2 flex-1" },
-                            React.createElement("input", { type: "text", placeholder: "Phosphor (Ej: bank)", value: groupEditData.icon || '', onChange: e => setGroupEditData({ ...groupEditData, icon: e.target.value, image: '', imageUrl: '' }), className: "w-full neo-page-inset p-2 text-white outline-none text-sm" }),
+                            React.createElement("input", { type: "text", placeholder: "Phosphor (Ej: bank)", value: groupEditData.icon === 'none' ? '' : (groupEditData.icon || ''), onChange: e => setGroupEditData({ ...groupEditData, icon: e.target.value, image: '', imageUrl: '' }), className: "w-full neo-page-inset p-2 text-white outline-none text-sm" }),
                             React.createElement("input", { type: "text", placeholder: "URL imagen web...", value: groupEditData.imageUrl || '', onChange: e => setGroupEditData({ ...groupEditData, imageUrl: e.target.value, icon: '', image: '' }), className: "w-full neo-page-inset p-2 text-white outline-none text-sm" }))),
                     (groupEditData.image || groupEditData.imageUrl) && (React.createElement("div", { className: "flex items-center justify-between bg-white/5 p-2 rounded-xl border border-white/10" },
                         React.createElement("label", { className: "flex items-center gap-2 text-xs text-white cursor-pointer" },
